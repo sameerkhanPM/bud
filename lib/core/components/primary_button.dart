@@ -1,0 +1,163 @@
+import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class PrimaryButton extends StatefulWidget {
+  final String labelText;
+  final Function() onPressed;
+  final Widget? icon;
+  final Color? backgroundColor;
+  final Color? labelColor;
+  final BorderSide? borderSide;
+  final Color? borderColor;
+  final Size? fixedSize;
+  final double? borderRadius;
+  final bool isExpanded;
+  final bool isDisabled;
+  final Function? onDisabledTap;
+  final IconAlignment? iconAlignment;
+  final bool hapticFeedback;
+  final double fontSize;
+  final bool isPrimary;
+  const PrimaryButton({
+    super.key,
+    required this.labelText,
+    required this.onPressed,
+    this.icon,
+    this.backgroundColor,
+    this.labelColor,
+    this.borderSide,
+    this.borderColor,
+    this.fixedSize,
+    this.borderRadius,
+    this.isDisabled = false,
+    this.onDisabledTap,
+    this.iconAlignment,
+    this.hapticFeedback = true,
+    this.isExpanded = false,
+    this.fontSize = 18,
+    this.isPrimary = true,
+  });
+
+  @override
+  PrimaryButtonState createState() => PrimaryButtonState();
+}
+
+class PrimaryButtonState extends State<PrimaryButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  final double borderRadius = 25;
+  final double smoothness = 1;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+      lowerBound: 0.8,
+      upperBound: 1.0,
+    );
+    _scaleAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTapDown(TapDownDetails details) {
+    _controller.reverse();
+  }
+
+  void _onTapUp(TapUpDetails details) async {
+    if (widget.hapticFeedback) {
+      HapticFeedback.lightImpact();
+    }
+    await Future.delayed(const Duration(milliseconds: 150));
+    _controller.forward();
+    if (!widget.isDisabled) {
+      widget.onPressed();
+    } else {
+      widget.onDisabledTap?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    TextTheme textTheme = Theme.of(context).textTheme;
+    ColorScheme colorScheme = Theme.of(context).colorScheme;
+    ButtonStyle buttonStyle = ElevatedButton.styleFrom(
+      fixedSize: widget.fixedSize ?? const Size.fromHeight(60),
+      backgroundColor: widget.backgroundColor,
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 20,
+      ),
+      shape: SmoothRectangleBorder(
+        smoothness: smoothness,
+        borderRadius:
+            BorderRadius.circular(widget.borderRadius ?? borderRadius),
+      ),
+    );
+    Widget child = Text(
+      widget.labelText,
+      style: textTheme.labelMedium!.copyWith(
+        color: widget.labelColor ?? colorScheme.onPrimary,
+        fontSize: widget.fontSize,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300),
+      opacity: widget.isDisabled ? 0.5 : 1,
+      child: SizedBox(
+        width: widget.isExpanded ? double.infinity : null,
+        child: GestureDetector(
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: AnimatedContainer(
+              height: widget.fixedSize?.height ?? 60,
+              width: widget.fixedSize?.width ??
+                  (widget.isExpanded ? double.infinity : null),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              decoration: ShapeDecoration(
+                color: widget.backgroundColor ?? colorScheme.primary,
+                shape: SmoothRectangleBorder(
+                  smoothness: smoothness,
+                  borderRadius: BorderRadius.circular(
+                      widget.borderRadius ?? borderRadius),
+                  side: widget.borderSide ??
+                      BorderSide(
+                          color: widget.borderColor ?? colorScheme.primary),
+                ),
+              ),
+              child: widget.icon != null
+                  ? ElevatedButton.icon(
+                      onPressed: null,
+                      iconAlignment: widget.iconAlignment,
+                      style: buttonStyle,
+                      icon: widget.icon ?? const SizedBox.shrink(),
+                      label: child,
+                    )
+                  : ElevatedButton(
+                      onPressed: null,
+                      style: buttonStyle,
+                      child: child,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

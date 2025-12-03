@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.app.key_change_entertainment"
+    namespace = "com.example.key_change_entertainment"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.app.key_change_entertainment"
+        applicationId = "com.example.key_change_entertainment"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
