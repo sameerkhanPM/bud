@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/app.dart';
-import 'package:key_change_entertainment/modules/auth/presentation/views/auth_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 typedef R = AppRouter;
 
@@ -9,14 +11,26 @@ class AppRouter {
 
   // GoRouter configuration
   static final _router = GoRouter(
-    initialLocation: AuthView.path,
+    initialLocation: SubscriptionView.path,
     navigatorKey: navigatorKey,
     routes: [
       // AppShellRouter.shellRoute,
       GoRoute(
-        path: AuthView.path,
-        name: AuthView.name,
-        builder: AuthView.builder,
+        path: SignUpView.path,
+        name: SignUpView.name,
+        builder: SignUpView.builder,
+        routes: [
+          GoRoute(
+            path: SignInView.path,
+            name: SignInView.name,
+            builder: SignInView.builder,
+          ),
+        ],
+      ),
+      GoRoute(
+        path: SubscriptionView.path,
+        name: SubscriptionView.name,
+        builder: SubscriptionView.builder,
       ),
     ],
   );

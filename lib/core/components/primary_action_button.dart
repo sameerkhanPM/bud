@@ -21,9 +21,7 @@ class PrimaryActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     return TextButton.icon(
-      style: ButtonStyle(
-        overlayColor: overlayColor,
-      ),
+      style: ButtonStyle(overlayColor: overlayColor),
       icon: icon,
       onPressed: onPressed,
       label: Text(
@@ -34,7 +32,7 @@ class PrimaryActionButton extends StatelessWidget {
           decorationColor: textColor ?? colorScheme.primary,
           fontSize: fontSize ?? 16,
           fontWeight: FontWeight.bold,
-          fontFamily: 'Poppins',
+          fontFamily: 'Inter-Regular',
         ),
       ),
     );

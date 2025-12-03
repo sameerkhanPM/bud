@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class LightTheme {
   static const ColorScheme lightColorScheme = ColorScheme(
     primary: AppColors.kYellow,
-    onPrimary: AppColors.kWhite,
+    onPrimary: AppColors.kBlack,
     secondary: AppColors.kWhite,
     onSecondary: AppColors.kBlack,
     error: AppColors.kErrorColor,

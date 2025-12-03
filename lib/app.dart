@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
 import 'package:key_change_entertainment/config/theme/app_theme.dart';
@@ -20,14 +21,20 @@ class KeyChangeEntertainmentApp extends StatelessWidget {
             onTap: () {
               FocusScope.of(context).unfocus();
             },
-            child: MaterialApp.router(
-              title: 'Key Change Entertainment',
-              theme: AppThemeData.lightThemeData,
-              darkTheme: AppThemeData.darkThemeData,
-              themeMode: ThemeMode.light,
-              // themeMode: controller.themeMode,
-              debugShowCheckedModeBanner: false,
-              routerConfig: AppRouter.router,
+            child: ScreenUtilInit(
+              designSize: Size(402, 874),
+              minTextAdapt: true,
+              builder: (_, _) {
+                return MaterialApp.router(
+                  title: 'Key Change Entertainment',
+                  theme: AppThemeData.lightThemeData,
+                  darkTheme: AppThemeData.darkThemeData,
+                  // themeMode: ThemeMode.light,
+                  themeMode: controller.themeMode,
+                  debugShowCheckedModeBanner: false,
+                  routerConfig: AppRouter.router,
+                );
+              },
             ),
           ),
         );

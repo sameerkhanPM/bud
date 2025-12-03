@@ -1,6 +1,8 @@
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/core/constants/app_assets.dart';
 
 class AppLoadingIndicator extends StatefulWidget {
   const AppLoadingIndicator({super.key});
@@ -44,9 +46,12 @@ class _AppLoadingIndicatorState extends State<AppLoadingIndicator>
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.kBlack,
-        borderRadius: BorderRadius.circular(10),
+      decoration: ShapeDecoration(
+        color: AppColors.kYellow,
+        shape: SmoothRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          smoothness: 1,
+        ),
       ),
       padding: const EdgeInsets.all(20),
       height: 100,
@@ -59,7 +64,7 @@ class _AppLoadingIndicatorState extends State<AppLoadingIndicator>
             child: Transform.scale(scale: _scaleAnimation.value, child: child),
           );
         },
-        child: SvgPicture.asset('', height: 50, width: 50),
+        child: Image.asset(AppAssets.appIcon, height: 50, width: 50),
       ),
     );
   }

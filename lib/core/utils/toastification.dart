@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 
@@ -9,7 +8,7 @@ class AppToaster {
     String message, {
     ToastificationType type = ToastificationType.success,
     String subTitle = '',
-    Alignment alignment = Alignment.bottomRight,
+    Alignment alignment = Alignment.bottomCenter,
   }) {
     toastification.show(
       type: type,
@@ -22,7 +21,7 @@ class AppToaster {
         style: const TextStyle(
           color: Colors.white,
           fontSize: 16,
-          fontFamily: 'Poppins-Medium',
+          fontFamily: 'Inter-Bold',
         ),
       ),
       description: subTitle != ''
@@ -33,7 +32,7 @@ class AppToaster {
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Inter-Regular',
                 ),
               ),
             )

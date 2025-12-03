@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTypography {
   static TextTheme textTheme(ColorScheme colorScheme) {
     return TextTheme(
-      headlineMedium: const TextStyle(
+      headlineMedium: TextStyle(
         fontFamily: 'PlusJakartaSans-Bold',
-        fontSize: 30,
+        fontSize: 30.sp,
       ),
-      labelMedium: const TextStyle(fontFamily: 'Inter-Regular', fontSize: 12),
+      headlineSmall: TextStyle(
+        fontFamily: 'PlusJakartaSans-Bold',
+        fontSize: 18.sp,
+        fontWeight: FontWeight.bold,
+      ),
+      labelMedium: TextStyle(fontFamily: 'Inter-Regular', fontSize: 12.sp),
+      labelSmall: TextStyle(
+        fontFamily: 'Inter-Bold',
+        fontSize: 10.sp,
+        fontWeight: FontWeight.bold,
+      ),
+
       titleMedium: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 20,

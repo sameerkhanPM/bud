@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,8 +18,9 @@ class PrimaryButton extends StatefulWidget {
   final Function? onDisabledTap;
   final IconAlignment? iconAlignment;
   final bool hapticFeedback;
-  final double fontSize;
+  final double? fontSize;
   final bool isPrimary;
+  final FontWeight? fontWeight;
   const PrimaryButton({
     super.key,
     required this.labelText,
@@ -35,7 +37,8 @@ class PrimaryButton extends StatefulWidget {
     this.iconAlignment,
     this.hapticFeedback = true,
     this.isExpanded = false,
-    this.fontSize = 18,
+    this.fontSize,
+    this.fontWeight,
     this.isPrimary = true,
   });
 
@@ -47,7 +50,7 @@ class PrimaryButtonState extends State<PrimaryButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  final double borderRadius = 25;
+  final double borderRadius = 10;
   final double smoothness = 1;
   @override
   void initState() {
@@ -93,25 +96,23 @@ class PrimaryButtonState extends State<PrimaryButton>
     TextTheme textTheme = Theme.of(context).textTheme;
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     ButtonStyle buttonStyle = ElevatedButton.styleFrom(
-      fixedSize: widget.fixedSize ?? const Size.fromHeight(60),
-      backgroundColor: widget.backgroundColor,
+      fixedSize: widget.fixedSize ?? const Size.fromHeight(40),
+      backgroundColor: widget.backgroundColor ?? colorScheme.primary,
       elevation: 0,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 20,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
       shape: SmoothRectangleBorder(
         smoothness: smoothness,
-        borderRadius:
-            BorderRadius.circular(widget.borderRadius ?? borderRadius),
+        borderRadius: BorderRadius.circular(
+          widget.borderRadius ?? borderRadius,
+        ),
       ),
     );
     Widget child = Text(
       widget.labelText,
       style: textTheme.labelMedium!.copyWith(
         color: widget.labelColor ?? colorScheme.onPrimary,
-        fontSize: widget.fontSize,
-        fontWeight: FontWeight.bold,
+        fontSize: widget.fontSize ?? 12.sp,
+        fontWeight: widget.fontWeight ??  FontWeight.bold,
       ),
     );
     return AnimatedOpacity(
@@ -125,8 +126,9 @@ class PrimaryButtonState extends State<PrimaryButton>
           child: ScaleTransition(
             scale: _scaleAnimation,
             child: AnimatedContainer(
-              height: widget.fixedSize?.height ?? 60,
-              width: widget.fixedSize?.width ??
+              height: widget.fixedSize?.height ?? 40,
+              width:
+                  widget.fixedSize?.width ??
                   (widget.isExpanded ? double.infinity : null),
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
@@ -135,10 +137,13 @@ class PrimaryButtonState extends State<PrimaryButton>
                 shape: SmoothRectangleBorder(
                   smoothness: smoothness,
                   borderRadius: BorderRadius.circular(
-                      widget.borderRadius ?? borderRadius),
-                  side: widget.borderSide ??
+                    widget.borderRadius ?? borderRadius,
+                  ),
+                  side:
+                      widget.borderSide ??
                       BorderSide(
-                          color: widget.borderColor ?? colorScheme.primary),
+                        color: widget.borderColor ?? colorScheme.primary,
+                      ),
                 ),
               ),
               child: widget.icon != null

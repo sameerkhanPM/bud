@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:key_change_entertainment/config/theme/app_colors.dart';
+import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 
 class PrimaryTextField extends StatefulWidget {
   const PrimaryTextField({
@@ -77,70 +81,73 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-        boxShadow: [
-          BoxShadow(
-            offset: const Offset(0, 10),
-            blurRadius: 148.4,
-            color: Colors.black.withOpacity(0.06), // 6% opacity
-          ),
-        ],
+    bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
+    return TextFormField(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      inputFormatters: widget.inputFormatters,
+      maxLines: widget.isPasswordField ? 1 : widget.maxLines,
+      obscureText: widget.isPasswordField ? _obscureText : false,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      onChanged: _onSearchChanged,
+      keyboardType: widget.keyboardType,
+      enabled: widget.enable,
+      maxLength: widget.maxLength,
+      autofocus: widget.autofocus ?? false,
+      validator:
+          widget.validator ??
+          (value) {
+            if (value!.isEmpty && widget.shouldValidate) {
+              return '${widget.validatorErrorMessage ?? widget.hintText} ';
+            }
+            return null;
+          },
+      style: TextStyle(
+        color: widget.textColor ?? Theme.of(context).colorScheme.onSurface,
+        fontSize: 12.sp,
+        fontFamily: 'Inter-Regular',
       ),
-      child: TextFormField(
-        controller: widget.controller,
-        focusNode: widget.focusNode,
-        inputFormatters: widget.inputFormatters,
-        maxLines: widget.isPasswordField ? 1 : widget.maxLines,
-        obscureText: widget.isPasswordField ? _obscureText : false,
-        onFieldSubmitted: widget.onFieldSubmitted,
-        onChanged: _onSearchChanged,
-        keyboardType: widget.keyboardType,
-        enabled: widget.enable,
-        maxLength: widget.maxLength,
-        autofocus: widget.autofocus ?? false,
-
-        validator:
-            widget.validator ??
-            (value) {
-              if (value!.isEmpty && widget.shouldValidate) {
-                return '${widget.validatorErrorMessage ?? widget.hintText} ';
-              }
-              return null;
-            },
-
-        style: TextStyle(
-          color: widget.textColor ?? Theme.of(context).colorScheme.onSurface,
-          fontSize: 15,
-          fontFamily: 'Inter-Light',
+      decoration: InputDecoration(
+        hintText: widget.hintText,
+        filled: true,
+        fillColor: isDarkMode
+            ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.07)
+            : widget.backgroundColor ?? Theme.of(context).colorScheme.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
         ),
-
-        decoration: InputDecoration(
-          hintText: widget.hintText,
-          filled: true,
-          fillColor:
-              widget.backgroundColor ?? Theme.of(context).colorScheme.surface,
-
-          // 🔥 removes borders completely
-          border: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 15,
-            vertical: 15,
-          ),
-          suffixIcon: widget.suffix,
-          prefixIcon: widget.prefix != null
-              ? Padding(
-                  padding: const EdgeInsets.only(left: 15),
-                  child: widget.prefix,
-                )
-              : null,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: colorScheme.primary),
         ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: colorScheme.error, width: 0.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: colorScheme.error),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 15,
+        ),
+        suffixIcon: widget.suffix,
+        prefixIcon: widget.prefix != null
+            ? Padding(
+                padding: const EdgeInsets.only(left: 15, right: 5),
+                child: widget.prefix,
+              )
+            : null,
       ),
     );
   }

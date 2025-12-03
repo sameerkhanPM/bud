@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class DarkTheme {
   static const ColorScheme darkColorScheme = ColorScheme(
     primary: AppColors.kYellow,
-    onPrimary: AppColors.kWhite,
+    onPrimary: AppColors.kBlack,
     secondary: AppColors.kWhite,
     onSecondary: AppColors.kBlack,
     error: AppColors.kErrorColor,

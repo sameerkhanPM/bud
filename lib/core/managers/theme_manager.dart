@@ -19,11 +19,11 @@ class ThemeManager extends GetxController {
   Future<void> initThemeMode() async {
     await _cacheManager.getData(AppConstants.themeMode).then((value) {
       if (value == null || value.isEmpty) {
-        _themeMode = ThemeMode.dark;
+        _themeMode = ThemeMode.light;
       } else {
         _themeMode = ThemeMode.values.firstWhere(
           (e) => e.name == value,
-          orElse: () => ThemeMode.dark,
+          orElse: () => ThemeMode.light,
         );
       }
       update();

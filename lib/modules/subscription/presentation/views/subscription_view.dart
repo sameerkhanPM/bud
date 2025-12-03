@@ -1,0 +1,106 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:key_change_entertainment/core/components/primary_action_button.dart';
+import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
+import 'package:key_change_entertainment/core/components/primary_button.dart';
+import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/utils/network_call.dart';
+import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
+import 'package:key_change_entertainment/modules/subscription/controllers/subscription_controller.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
+
+class SubscriptionView extends StatelessWidget {
+  const SubscriptionView.builder(
+    BuildContext context,
+    GoRouterState state, {
+    super.key,
+  });
+
+  static const String path = '/subscription';
+  static const String name = 'subscription';
+
+  @override
+  Widget build(BuildContext context) {
+    TextTheme textTheme = Theme.of(context).textTheme;
+    ColorScheme colorScheme = Theme.of(context).colorScheme;
+    return GetBuilder(
+      init: SubscriptionController(),
+      builder: (controller) {
+        return Scaffold(
+          floatingActionButton: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 15),
+            child: PrimaryButton(
+              labelText: 'Start Subscription',
+              onPressed: () {
+                controller.startSubscription();
+              },
+              isExpanded: true,
+            ),
+          ),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+          body: BgWidget(
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: PrimaryAnimatedList(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    PrimaryActionButton(
+                      actionText: 'Logout',
+                      onPressed: () {
+                        NetworkCall.networkCall(
+                          future: () async {
+                            await Future.delayed(Duration(milliseconds: 250));
+                          },
+                          onComplete: (_) {
+                            AppToaster.showToast(
+                              'Logout',
+                              subTitle: 'You logged out',
+                              type: ToastificationType.error,
+                            );
+                            context.goNamed(SignUpView.name);
+                          },
+                        );
+                      },
+                      icon: Icon(
+                        Platform.isIOS
+                            ? Icons.arrow_back_ios_new_rounded
+                            : Icons.arrow_back,
+                        color: colorScheme.error,
+                      ),
+                      textColor: colorScheme.error,
+                    ),
+                    Text('Choose Your Plan', style: textTheme.headlineMedium),
+                    Text(
+                      'Buy your plan in order to use application and its features',
+                      style: textTheme.labelMedium,
+                    ),
+                    50.height,
+                    PlanCard(
+                      planType: PlanType.monthly,
+                      isSelected: controller.planType == PlanType.monthly,
+                      onTap: () => controller.selectPlanType(PlanType.monthly),
+                    ),
+                    10.height,
+                    PlanCard(
+                      planType: PlanType.yearly,
+                      isSelected: controller.planType == PlanType.yearly,
+                      onTap: () => controller.selectPlanType(PlanType.yearly),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
