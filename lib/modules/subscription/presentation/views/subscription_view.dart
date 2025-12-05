@@ -13,6 +13,7 @@ import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/subscription/controllers/subscription_controller.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/widgets/success_dialog.dart';
 
 class SubscriptionView extends StatelessWidget {
   const SubscriptionView.builder(
@@ -36,8 +37,14 @@ class SubscriptionView extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 15),
             child: PrimaryButton(
               labelText: 'Start Subscription',
-              onPressed: () {
-                controller.startSubscription();
+              onPressed: () async {
+                await controller.startSubscription();
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return SuccessDialog();
+                  },
+                );
               },
               isExpanded: true,
             ),
@@ -57,7 +64,7 @@ class SubscriptionView extends StatelessWidget {
                       onPressed: () {
                         NetworkCall.networkCall(
                           future: () async {
-                            await Future.delayed(Duration(milliseconds: 250));
+                            await Future.delayed(Duration(seconds: 3));
                           },
                           onComplete: (_) {
                             AppToaster.showToast(
@@ -94,6 +101,7 @@ class SubscriptionView extends StatelessWidget {
                       isSelected: controller.planType == PlanType.yearly,
                       onTap: () => controller.selectPlanType(PlanType.yearly),
                     ),
+              
                   ],
                 ),
               ),

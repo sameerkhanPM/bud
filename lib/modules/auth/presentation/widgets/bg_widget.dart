@@ -21,7 +21,7 @@ class _BgWidgetState extends State<BgWidget>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 10),
+      duration: const Duration(seconds: 20),
     )..repeat();
   }
 

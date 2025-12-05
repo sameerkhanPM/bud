@@ -15,11 +15,12 @@ class SubscriptionController extends GetxController {
   Future<void> startSubscription() async {
     await NetworkCall.networkCall(
       future: () async {
-        await Future.delayed(Duration(milliseconds: 250));
+        await Future.delayed(Duration(seconds: 3));
       },
       onComplete: (_) {
         AppToaster.showToast(
           'Subscription Purchased',
+
           subTitle: 'Congratulations, You are good to go',
         );
       },

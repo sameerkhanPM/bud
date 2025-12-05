@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:key_change_entertainment/config/theme/app_colors.dart';
+import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
+import 'package:key_change_entertainment/core/components/primary_button.dart';
+import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/core/constants/app_assets.dart';
+import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
+
+class SettingsView extends StatelessWidget {
+  const SettingsView.builder(
+    BuildContext context,
+    GoRouterState state, {
+    super.key,
+  });
+
+  static final String name = 'settings';
+  static final String path = '/settings';
+
+  static final _settingItems = [
+    {'name': 'Account Information', 'icon': 'assets/icons/profile_icon.svg'},
+    {
+      'name': 'Appearance & Personalization',
+      'icon': 'assets/icons/appearance_icon.svg',
+    },
+    {'name': 'Playback & Audio', 'icon': 'assets/icons/audio_icon.svg'},
+    {
+      'name': 'Change Password',
+      'icon': 'assets/icons/change_password_icon.svg',
+    },
+    {
+      'name': 'Subscription Management',
+      'icon': 'assets/icons/subscription_icon.svg',
+    },
+    {'name': 'Support Center', 'icon': 'assets/icons/support_center_icon.svg'},
+    {'name': 'Privacy Policy', 'icon': 'assets/icons/privacy_policy_icon.svg'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    ColorScheme colorScheme = Theme.of(context).colorScheme;
+    TextTheme textTheme = Theme.of(context).textTheme;
+    bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+        child: PrimaryAnimatedList(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'Settings',
+                  style: textTheme.headlineMedium!.copyWith(fontSize: 20.sp),
+                ),
+                Spacer(),
+                SvgPicture.asset(
+                  AppAssets.searchIcon,
+                  color: colorScheme.onSurface,
+                ),
+                20.width,
+                ThemeModeSwitch(),
+              ],
+            ),
+            20.height,
+            Container(
+              decoration: ShapeDecoration(
+                shape: SmoothRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  smoothness: 1,
+                ),
+                color: isDarkMode
+                    ? colorScheme.onSurface.withValues(alpha: 0.07)
+                    : colorScheme.surface,
+                shadows: isDarkMode
+                    ? null
+                    : [
+                        BoxShadow(
+                          offset: Offset(0, 39),
+                          color: AppColors.kBlack.withValues(alpha: 0.1),
+                          blurRadius: 148.4,
+                        ),
+                      ],
+              ),
+              child: Column(
+                children: [
+                  AnimationLimiter(
+                    child: ListView.separated(
+                      padding: EdgeInsets.all(15),
+                      shrinkWrap: true,
+                      separatorBuilder: (_, _) => Divider(
+                        color: colorScheme.onSurface.withValues(alpha: 0.1),
+                      ),
+                      itemCount: _settingItems.length,
+                      itemBuilder: (context, index) {
+                        return AnimationConfiguration.staggeredList(
+                          position: index,
+                          duration: const Duration(milliseconds: 375),
+                          child: SlideAnimation(
+                            verticalOffset: 50.0,
+                            child: FadeInAnimation(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 7.5,
+                                ),
+                                child: Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                      _settingItems[index]['icon']!,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                    12.width,
+                                    Text(
+                                      _settingItems[index]['name']!,
+                                      style: textTheme.headlineMedium!.copyWith(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Spacer(),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: colorScheme.onSurface.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      size: 13,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: 15,
+                      right: 15,
+                      bottom: 15,
+                    ),
+                    child: PrimaryButton(
+                      labelText: 'Logout',
+                      onPressed: () {},
+                      isExpanded: true,
+                      backgroundColor: colorScheme.error,
+                      labelColor: colorScheme.onError,
+                      borderColor: colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

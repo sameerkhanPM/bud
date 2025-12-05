@@ -112,7 +112,7 @@ class PrimaryButtonState extends State<PrimaryButton>
       style: textTheme.labelMedium!.copyWith(
         color: widget.labelColor ?? colorScheme.onPrimary,
         fontSize: widget.fontSize ?? 12.sp,
-        fontWeight: widget.fontWeight ??  FontWeight.bold,
+        fontWeight: widget.fontWeight ?? FontWeight.bold,
       ),
     );
     return AnimatedOpacity(

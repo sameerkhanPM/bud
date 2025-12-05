@@ -26,6 +26,7 @@ dependencies:
   skeletonizer: ^2.1.1
   flutter_staggered_animations: ^1.1.1
   flutter_screenutil: ^5.9.3
+  audioplayers: ^6.5.1
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +42,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/fonts/
+    - assets/music/
 
   fonts:
     - family: Inter-Regular

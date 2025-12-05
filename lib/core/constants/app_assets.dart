@@ -9,4 +9,16 @@ class AppAssets {
   static const String googleIcon = 'assets/icons/google_icon.svg';
   static const String monthlyPlan = 'assets/icons/monthly_plan_icon.svg';
   static const String yearlyPlan = 'assets/icons/yearly_plan_icon.svg';
+  static const String forwardIcon = 'assets/icons/forward_icon.svg';
+  static const String darkModeIcon = 'assets/icons/dark_mode_icon.svg';
+  static const String lightModeIcon = 'assets/icons/light_mode_icon.svg';
+  static const String searchIcon = 'assets/icons/search_icon.svg';
+static const String pinIcon = 'assets/icons/pin_icon.svg';
+static const String shareIcon = 'assets/icons/share_icon.svg';
+static const String shuffleIcon = 'assets/icons/shuffle_icon.svg';
+static const String loopIcon = 'assets/icons/loop_icon.svg';
+static const String favoriteIcon = 'assets/icons/favorite_icon.svg';
+static const String saveIcon = 'assets/icons/save_icon.svg';
+static const String skipPrevious = 'assets/icons/skip_previous_icon.svg';
+static const String skipForward = 'assets/icons/skip_forward_icon.svg';
 }
