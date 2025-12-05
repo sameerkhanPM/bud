@@ -21,4 +21,7 @@ static const String favoriteIcon = 'assets/icons/favorite_icon.svg';
 static const String saveIcon = 'assets/icons/save_icon.svg';
 static const String skipPrevious = 'assets/icons/skip_previous_icon.svg';
 static const String skipForward = 'assets/icons/skip_forward_icon.svg';
+static const String addPhotoIcon = 'assets/icons/add_photo_icon.svg';
+static const String photoOutlined = 'assets/icons/photo_outlined.svg';
+static const String cameraIcon = 'assets/icons/camera_icon.svg';
 }

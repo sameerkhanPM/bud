@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
-import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/core/helper/app_utils.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
+import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 
 class PhotoView extends StatelessWidget {
   const PhotoView.builder(
@@ -26,7 +25,6 @@ class PhotoView extends StatelessWidget {
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     TextTheme textTheme = Theme.of(context).textTheme;
-    bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
@@ -52,7 +50,12 @@ class PhotoView extends StatelessWidget {
             20.height,
             PrimaryButton(
               labelText: 'Add Photo',
-              onPressed: () {},
+              onPressed: () {
+                AppUtils.showAppBottomSheet(
+                  context: context,
+                  child: UploadImageModal(),
+                );
+              },
               isExpanded: true,
               icon: Icon(Icons.add, color: colorScheme.onPrimary),
             ),

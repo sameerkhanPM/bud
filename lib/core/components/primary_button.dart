@@ -1,7 +1,7 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 
 class PrimaryButton extends StatefulWidget {
   final String labelText;
@@ -95,18 +95,18 @@ class PrimaryButtonState extends State<PrimaryButton>
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    ButtonStyle buttonStyle = ElevatedButton.styleFrom(
-      fixedSize: widget.fixedSize ?? const Size.fromHeight(40),
-      backgroundColor: widget.backgroundColor ?? colorScheme.primary,
-      elevation: 0,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-      shape: SmoothRectangleBorder(
-        smoothness: smoothness,
-        borderRadius: BorderRadius.circular(
-          widget.borderRadius ?? borderRadius,
-        ),
-      ),
-    );
+    // ButtonStyle buttonStyle = ElevatedButton.styleFrom(
+    //   fixedSize: widget.fixedSize ?? const Size.fromHeight(40),
+    //   backgroundColor: widget.backgroundColor ?? colorScheme.primary,
+    //   elevation: 0,
+    //   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+    //   shape: SmoothRectangleBorder(
+    //     smoothness: smoothness,
+    //     borderRadius: BorderRadius.circular(
+    //       widget.borderRadius ?? borderRadius,
+    //     ),
+    //   ),
+    // );
     Widget child = Text(
       widget.labelText,
       style: textTheme.labelMedium!.copyWith(
@@ -146,19 +146,33 @@ class PrimaryButtonState extends State<PrimaryButton>
                       ),
                 ),
               ),
-              child: widget.icon != null
-                  ? ElevatedButton.icon(
-                      onPressed: null,
-                      iconAlignment: widget.iconAlignment,
-                      style: buttonStyle,
-                      icon: widget.icon ?? const SizedBox.shrink(),
-                      label: child,
-                    )
-                  : ElevatedButton(
-                      onPressed: null,
-                      style: buttonStyle,
-                      child: child,
+              child: Material(
+                // enables ripple effects if you need later
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(
+                    widget.borderRadius ?? borderRadius,
+                  ),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onTap: null, // tap is handled by GestureDetector already
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.icon != null) ...[
+                          widget.icon!,
+                          const SizedBox(width: 6),
+                        ],
+                        child, // same text widget as before
+                      ],
                     ),
+                  ),
+                ),
+              ),
+             
             ),
           ),
         ),

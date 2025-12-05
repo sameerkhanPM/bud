@@ -38,11 +38,14 @@ class SubscriptionView extends StatelessWidget {
             child: PrimaryButton(
               labelText: 'Start Subscription',
               onPressed: () async {
-                await controller.startSubscription();
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return SuccessDialog();
+                await controller.startSubscription(
+                  onComplete: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return SuccessDialog();
+                      },
+                    );
                   },
                 );
               },
@@ -101,7 +104,6 @@ class SubscriptionView extends StatelessWidget {
                       isSelected: controller.planType == PlanType.yearly,
                       onTap: () => controller.selectPlanType(PlanType.yearly),
                     ),
-              
                   ],
                 ),
               ),

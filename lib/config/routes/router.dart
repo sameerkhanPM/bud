@@ -14,7 +14,7 @@ class AppRouter {
 
   // GoRouter configuration
   static final _router = GoRouter(
-    initialLocation: SplashView.path,
+    initialLocation: HomeView.path,
     navigatorKey: navigatorKey,
     routes: [
       AppShellRouter.shellRoute,

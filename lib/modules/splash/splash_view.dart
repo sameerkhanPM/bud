@@ -1,9 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:key_change_entertainment/config/theme/app_colors.dart';
+import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
-import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView.builder(
@@ -66,7 +69,7 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
 
     Timer(Duration(seconds: 4), () {
       setState(() {
-        context.goNamed(HomeView.name);
+        context.goNamed(SignUpView.name);
       });
     });
   }
@@ -82,6 +85,7 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
     TextTheme textTheme = Theme.of(context).textTheme;
+    ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: BgWidget(
         child: Stack(
@@ -97,9 +101,9 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
                   duration: Duration(milliseconds: 1000),
                   opacity: _textOpacity,
                   child: Text(
-                    'KEY CHANGE ENTERTAINMENT',
+                    'KEY CHANGE',
                     style: textTheme.headlineMedium!.copyWith(
-                      color: Colors.white,
+                      color: colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: animation1.value,
                     ),
@@ -118,9 +122,12 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
                   height: width / _containerSize,
                   width: width / _containerSize,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
+                  decoration: ShapeDecoration(
+                    color: AppColors.kYellow,
+                    shape: SmoothRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      smoothness: 1,
+                    ),
                   ),
                   child: Image.asset('assets/images/app_logo_full.png'),
                 ),

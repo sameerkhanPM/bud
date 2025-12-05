@@ -17,43 +17,42 @@ class MusicPlayerController extends GetxController
   void onInit() {
     super.onInit();
 
-    /// Animation Controller for Play/Pause Button
     animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
 
-    /// Audio Player
     player = AudioPlayer();
+    player.setSource(AssetSource('music/dummy_1.mp3'));
 
-    /// Load Dummy Asset
-    player.setSource(AssetSource("music/dummy_1.mp3"));
-
-    /// Listen Duration
+    // Update total duration
     player.onDurationChanged.listen((duration) {
       totalDuration = duration;
       update();
     });
 
-    /// Listen Position
+    // Update current position
     player.onPositionChanged.listen((position) {
       currentPosition = position;
       update();
     });
 
-    /// Handle Player State
+    // Player state listener
     player.onPlayerStateChanged.listen((state) {
       isPlaying = state == PlayerState.playing;
-      if (isPlaying) {
-        animationController.forward();
-      } else {
-        animationController.reverse();
-      }
+      isPlaying ? animationController.forward() : animationController.reverse();
       update();
     });
+
+    // /// 📌 RESET WHEN SONG ENDS
+    // player.onPlayerComplete.listen((_) {
+    //   currentPosition = Duration.zero;
+    //   isPlaying = false;
+    //   animationController.reverse(); // show PLAY button again
+    //   update();
+    // });
   }
 
-  /// Play / Pause Toggle
   void toggleAudioPlayPause() async {
     if (isPlaying) {
       await player.pause();
@@ -62,14 +61,12 @@ class MusicPlayerController extends GetxController
     }
   }
 
-  /// Loop Toggle
   void toggleLoop() {
     isLooping = !isLooping;
     player.setReleaseMode(isLooping ? ReleaseMode.loop : ReleaseMode.stop);
     update();
   }
 
-  /// Seek Slider Movement
   void seekTo(double value) {
     final position = Duration(
       milliseconds: (value * totalDuration.inMilliseconds).toInt(),
@@ -84,8 +81,10 @@ class MusicPlayerController extends GetxController
 
   @override
   void onClose() {
+    super.onClose();
+    // Future.delayed(Duration.zero, () {
     player.dispose();
     animationController.dispose();
-    super.onClose();
+    // });
   }
 }

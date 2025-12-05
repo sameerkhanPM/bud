@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:key_change_entertainment/app.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/modals/theme_mode_modal.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 class SignUpController extends GetxController {
@@ -51,5 +53,18 @@ class SignUpController extends GetxController {
         R.router.goNamed(SubscriptionView.name);
       },
     );
+  }
+
+  @override
+  void onInit() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showDialog(
+        context: navigatorKey.currentContext!,
+        builder: (context) {
+          return ThemeModeModal();
+        },
+      );
+    });
+    super.onInit();
   }
 }

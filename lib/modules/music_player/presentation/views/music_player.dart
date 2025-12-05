@@ -12,8 +12,10 @@ import 'package:key_change_entertainment/core/components/primary_animated_list.d
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/helper/app_utils.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
+import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 
 class MusicPlayer extends StatelessWidget {
   const MusicPlayer.builder(
@@ -107,6 +109,33 @@ class MusicPlayer extends StatelessWidget {
                                 fit: BoxFit.cover,
                               ),
                             ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    AppUtils.showAppBottomSheet(
+                                      context: context,
+                                      child: UploadImageModal(),
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 39,
+                                    width: 39,
+                                    margin: EdgeInsets.all(15),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.kWhite,
+                                    ),
+                                    padding: EdgeInsets.all(10),
+                                    child: SvgPicture.asset(
+                                      AppAssets.addPhotoIcon,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -155,7 +184,15 @@ class MusicPlayer extends StatelessWidget {
                           30.width,
                           SvgPicture.asset(AppAssets.skipForward),
                           Spacer(),
-                          SvgPicture.asset(AppAssets.loopIcon),
+                          GestureDetector(
+                            onTap: controller.toggleLoop,
+                            child: SvgPicture.asset(
+                              AppAssets.loopIcon,
+                              color: controller.isLooping
+                                  ? Colors.greenAccent
+                                  : AppColors.kWhite,
+                            ),
+                          ),
                         ],
                       ),
                       20.height,

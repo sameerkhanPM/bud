@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
@@ -12,7 +13,7 @@ class SubscriptionController extends GetxController {
     update();
   }
 
-  Future<void> startSubscription() async {
+  Future<void> startSubscription({required VoidCallback onComplete}) async {
     await NetworkCall.networkCall(
       future: () async {
         await Future.delayed(Duration(seconds: 3));
@@ -23,6 +24,7 @@ class SubscriptionController extends GetxController {
 
           subTitle: 'Congratulations, You are good to go',
         );
+      onComplete.call();
       },
     );
   }
