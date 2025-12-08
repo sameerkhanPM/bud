@@ -93,6 +93,24 @@ class HomeView extends StatelessWidget {
                         fit: BoxFit.cover,
                       ),
                     ),
+                    Container(
+                      width: double.infinity,
+                      height: 268,
+                      decoration: ShapeDecoration(
+                        shape: SmoothRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          smoothness: 1,
+                        ),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.kBlack.withValues(alpha: 0.5),
+                            AppColors.kBlack.withValues(alpha: 0.0),
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                        ),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(

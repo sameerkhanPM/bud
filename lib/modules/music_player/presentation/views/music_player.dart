@@ -17,6 +17,30 @@ import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 
+class InvisibleSliderThumbShape extends RoundSliderThumbShape {
+  const InvisibleSliderThumbShape({
+    super.enabledThumbRadius = 8.0,
+  });
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    // Draw nothing - invisible thumb, but hit area is preserved
+  }
+}
+
 class MusicPlayer extends StatelessWidget {
   const MusicPlayer.builder(
     BuildContext context,
@@ -196,16 +220,23 @@ class MusicPlayer extends StatelessWidget {
                         ],
                       ),
                       20.height,
-                      Slider(
-                        value: (controller.totalDuration.inMilliseconds == 0)
-                            ? 0
-                            : controller.currentPosition.inMilliseconds /
-                                  controller.totalDuration.inMilliseconds,
-                        onChanged: (v) => controller.seekTo(v),
-                        activeColor: AppColors.kWhite,
-                        inactiveColor: AppColors.kWhite.withValues(alpha: 0.2),
-                        padding: EdgeInsets.zero,
-                        allowedInteraction: SliderInteraction.tapAndSlide,
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          thumbShape: const InvisibleSliderThumbShape(
+                            enabledThumbRadius: 8.0,
+                          ),
+                        ),
+                        child: Slider(
+                          value: (controller.totalDuration.inMilliseconds == 0)
+                              ? 0
+                              : controller.currentPosition.inMilliseconds /
+                                    controller.totalDuration.inMilliseconds,
+                          onChanged: (v) => controller.seekTo(v),
+                          activeColor: AppColors.kWhite,
+                          inactiveColor: AppColors.kWhite.withValues(alpha: 0.2),
+                          padding: EdgeInsets.zero,
+                          allowedInteraction: SliderInteraction.tapAndSlide,
+                        ),
                       ),
                       10.height,
                       Row(

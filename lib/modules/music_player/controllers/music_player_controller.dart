@@ -44,13 +44,16 @@ class MusicPlayerController extends GetxController
       update();
     });
 
-    // /// 📌 RESET WHEN SONG ENDS
-    // player.onPlayerComplete.listen((_) {
-    //   currentPosition = Duration.zero;
-    //   isPlaying = false;
-    //   animationController.reverse(); // show PLAY button again
-    //   update();
-    // });
+    player.onPlayerComplete.listen((_) {
+      // Only reset position and state if not looping
+      // When looping, the audio will restart automatically and position will update naturally
+      if (!isLooping) {
+        currentPosition = Duration.zero;
+        isPlaying = false;
+        animationController.reverse(); // show PLAY button again
+        update();
+      }
+    });
   }
 
   void toggleAudioPlayPause() async {

@@ -7,17 +7,24 @@ class AppTypography {
       headlineMedium: TextStyle(
         fontFamily: 'PlusJakartaSans-Bold',
         fontSize: 30.sp,
+        color: colorScheme.onSurface,
       ),
       headlineSmall: TextStyle(
         fontFamily: 'PlusJakartaSans-Bold',
         fontSize: 18.sp,
         fontWeight: FontWeight.bold,
+        color: colorScheme.onSurface,
       ),
-      labelMedium: TextStyle(fontFamily: 'Inter-Regular', fontSize: 12.sp),
+      labelMedium: TextStyle(
+        fontFamily: 'Inter-Regular',
+        fontSize: 12.sp,
+        color: colorScheme.onSurface,
+      ),
       labelSmall: TextStyle(
         fontFamily: 'Inter-Bold',
         fontSize: 10.sp,
         fontWeight: FontWeight.bold,
+        color: colorScheme.onSurface,
       ),
 
       titleMedium: const TextStyle(

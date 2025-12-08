@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -24,61 +25,45 @@ class PrimaryDropDownButton<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.onSurface.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(15),
+    return DropdownButton<T>(
+      borderRadius: BorderRadius.circular(15),
+      underline: const SizedBox.shrink(),
+      isExpanded: isExpanded,
+      isDense: true,
+      padding: EdgeInsets.zero,
+      focusColor: Colors.transparent,
+      value: selectedValue,
+      icon: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: colorScheme.onSurface,
+        ),
       ),
-      child: DropdownButton<T>(
-        borderRadius: BorderRadius.circular(15),
-        underline: const SizedBox.shrink(),
-        isExpanded: isExpanded,
-        focusColor: colorScheme.onSurface.withValues(alpha: 0.05),
-        padding: const EdgeInsets.symmetric(
-          vertical: 4,
-          horizontal: 10,
-        ),
-        value: selectedValue,
-        icon: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 5,
-          ),
-          child: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: colorScheme.onSurface,
-          ),
-        ),
-        items: items.map((e) {
-          int index = items.indexOf(e);
-          return DropdownMenuItem<T>(
-            value: e,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                // vertical: 15,
-              ),
-              child: Row(
-                children: [
-                  if (prefix != null && prefix!.isNotEmpty) prefix![index],
-                  if (prefix != null && prefix!.isNotEmpty) 10.width,
-                  Text(
-                    itemToString?.call(e) ??
-                        (e is Enum ? e.name.capitalize! : '$e'),
-                    style: context.textTheme.labelMedium!.copyWith(
-                      color: colorScheme.onSurface.withValues(
-                        alpha: enabled ? 0.9 : 0.5,
-                      ),
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15,
-                    ),
+      items: items.map((e) {
+        int index = items.indexOf(e);
+        return DropdownMenuItem<T>(
+          value: e,
+          child: Row(
+            children: [
+              if (prefix != null && prefix!.isNotEmpty) prefix![index],
+              if (prefix != null && prefix!.isNotEmpty) 10.width,
+              Text(
+                itemToString?.call(e) ??
+                    (e is Enum ? e.name.capitalize! : '$e'),
+                style: context.textTheme.labelSmall!.copyWith(
+                  color: colorScheme.onSurface.withValues(
+                    alpha: enabled ? 0.9 : 0.5,
                   ),
-                ],
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.sp,
+                ),
               ),
-            ),
-          );
-        }).toList(),
-        onChanged: onChanged,
-      ),
+            ],
+          ),
+        );
+      }).toList(),
+      onChanged: onChanged,
     );
   }
 }

@@ -24,4 +24,5 @@ static const String skipForward = 'assets/icons/skip_forward_icon.svg';
 static const String addPhotoIcon = 'assets/icons/add_photo_icon.svg';
 static const String photoOutlined = 'assets/icons/photo_outlined.svg';
 static const String cameraIcon = 'assets/icons/camera_icon.svg';
+static const String editIcon = 'assets/icons/edit_icon.svg';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,6 +13,10 @@ import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView.builder(
@@ -24,22 +29,41 @@ class SettingsView extends StatelessWidget {
   static final String path = '/settings';
 
   static final _settingItems = [
-    {'name': 'Account Information', 'icon': 'assets/icons/profile_icon.svg'},
+    {
+      'name': 'Account Information',
+      'icon': 'assets/icons/profile_icon.svg',
+      'route': AccountInformation.name,
+    },
     {
       'name': 'Appearance & Personalization',
       'icon': 'assets/icons/appearance_icon.svg',
+      'route': AppearanceAndPersonalization.name,
     },
-    {'name': 'Playback & Audio', 'icon': 'assets/icons/audio_icon.svg'},
+    {
+      'name': 'Playback & Audio',
+      'icon': 'assets/icons/audio_icon.svg',
+      'route': PlaybackAndAudio.name,
+    },
     {
       'name': 'Change Password',
       'icon': 'assets/icons/change_password_icon.svg',
+      'route': '',
     },
     {
       'name': 'Subscription Management',
       'icon': 'assets/icons/subscription_icon.svg',
+      'route': '',
     },
-    {'name': 'Support Center', 'icon': 'assets/icons/support_center_icon.svg'},
-    {'name': 'Privacy Policy', 'icon': 'assets/icons/privacy_policy_icon.svg'},
+    {
+      'name': 'Support Center',
+      'icon': 'assets/icons/support_center_icon.svg',
+      'route': '',
+    },
+    {
+      'name': 'Privacy Policy',
+      'icon': 'assets/icons/privacy_policy_icon.svg',
+      'route': PrivacyPolicy.name,
+    },
   ];
 
   @override
@@ -111,29 +135,38 @@ class SettingsView extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 7.5,
                                 ),
-                                child: Row(
-                                  children: [
-                                    SvgPicture.asset(
-                                      _settingItems[index]['icon']!,
-                                      color: colorScheme.onSurface,
-                                    ),
-                                    12.width,
-                                    Text(
-                                      _settingItems[index]['name']!,
-                                      style: textTheme.headlineMedium!.copyWith(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w500,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    context.goNamed(
+                                      _settingItems[index]['route']!,
+                                    );
+                                  },
+                                  child: Row(
+                                    children: [
+                                      SvgPicture.asset(
+                                        _settingItems[index]['icon']!,
+                                        color: colorScheme.onSurface,
                                       ),
-                                    ),
-                                    Spacer(),
-                                    Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      color: colorScheme.onSurface.withValues(
-                                        alpha: 0.15,
+                                      12.width,
+                                      Text(
+                                        _settingItems[index]['name']!,
+                                        style: textTheme.headlineMedium!
+                                            .copyWith(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                       ),
-                                      size: 13,
-                                    ),
-                                  ],
+                                      Spacer(),
+                                      Icon(
+                                        Icons.arrow_forward_ios_rounded,
+                                        color: colorScheme.onSurface.withValues(
+                                          alpha: 0.15,
+                                        ),
+                                        size: 13,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

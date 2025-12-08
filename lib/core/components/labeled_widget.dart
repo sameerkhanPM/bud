@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -31,10 +32,10 @@ class LabeledWidget extends StatelessWidget {
             Text(
               label,
               style: context.textTheme.labelMedium!.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.9),
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins',
+                color: colorScheme.onSurface,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.normal,
+                fontFamily: 'Inter-Regular',
               ),
             ),
             5.height,
@@ -42,7 +43,9 @@ class LabeledWidget extends StatelessWidget {
               Text(
                 subtitle!,
                 style: context.textTheme.labelMedium!.copyWith(
-                  color: subtitleColor ?? colorScheme.onSurface.withValues(alpha: 0.7),
+                  color:
+                      subtitleColor ??
+                      colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
                   fontFamily: 'Poppins',

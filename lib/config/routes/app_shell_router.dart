@@ -6,6 +6,10 @@ import 'package:key_change_entertainment/modules/home/presentation/views/home_vi
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/music/presentation/views/music_view.dart';
 import 'package:key_change_entertainment/modules/photos/presentation/views/photo_view.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/settings_view.dart';
 
 class AppShellRouter {
@@ -66,6 +70,32 @@ class AppShellRouter {
             path: SettingsView.path,
             name: SettingsView.name,
             builder: SettingsView.builder,
+            routes: [
+              GoRoute(
+                path: AccountInformation.path,
+                name: AccountInformation.name,
+                builder: AccountInformation.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
+                path: AppearanceAndPersonalization.path,
+                name: AppearanceAndPersonalization.name,
+                builder: AppearanceAndPersonalization.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
+                path: PlaybackAndAudio.path,
+                name: PlaybackAndAudio.name,
+                builder: PlaybackAndAudio.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
+                path: PrivacyPolicy.path,
+                name: PrivacyPolicy.name,
+                builder: PrivacyPolicy.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+            ],
           ),
         ],
       ),
