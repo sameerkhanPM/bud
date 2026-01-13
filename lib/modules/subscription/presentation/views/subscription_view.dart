@@ -14,6 +14,7 @@ import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/subscription/controllers/subscription_controller.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/widgets/demo_songs_widget.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/success_dialog.dart';
 
@@ -102,7 +103,9 @@ class SubscriptionView extends StatelessWidget {
                       'Buy your plan in order to use application and its features',
                       style: textTheme.labelMedium,
                     ),
-                    50.height,
+                    30.height,
+                    DemoSongsWidget(),
+                    20.height,
                     PlanCard(
                       planType: PlanType.monthly,
                       isSelected: controller.planType == PlanType.monthly,
@@ -114,6 +117,7 @@ class SubscriptionView extends StatelessWidget {
                       isSelected: controller.planType == PlanType.yearly,
                       onTap: () => controller.selectPlanType(PlanType.yearly),
                     ),
+               
                   ],
                 ),
               ),

@@ -79,7 +79,7 @@ class PlanCard extends StatelessWidget {
                       ),
                       color: colorScheme.primary,
                     ),
-                    child: Text('Save 30%', style: textTheme.labelSmall),
+                    child: Text('Save 30%', style: textTheme.labelSmall!.copyWith(color: colorScheme.onPrimary)),
                   ),
               ],
             ),

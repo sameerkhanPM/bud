@@ -17,6 +17,7 @@ import 'package:key_change_entertainment/modules/settings/presentation/views/acc
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView.builder(
@@ -63,6 +64,11 @@ class SettingsView extends StatelessWidget {
       'name': 'Privacy Policy',
       'icon': 'assets/icons/privacy_policy_icon.svg',
       'route': PrivacyPolicy.name,
+    },
+    {
+      'name': 'FAQ',
+      'icon': 'assets/icons/support_center_icon.svg',
+      'route': FAQ.name,
     },
   ];
 

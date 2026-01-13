@@ -10,6 +10,7 @@ import 'package:key_change_entertainment/modules/settings/presentation/views/acc
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/settings_view.dart';
 
 class AppShellRouter {
@@ -93,6 +94,12 @@ class AppShellRouter {
                 path: PrivacyPolicy.path,
                 name: PrivacyPolicy.name,
                 builder: PrivacyPolicy.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
+                path: FAQ.path,
+                name: FAQ.name,
+                builder: FAQ.builder,
                 parentNavigatorKey: navigatorKey,
               ),
             ],
