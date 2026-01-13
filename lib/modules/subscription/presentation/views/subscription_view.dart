@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:key_change_entertainment/core/components/primary_action_button.d
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
@@ -67,7 +69,15 @@ class SubscriptionView extends StatelessWidget {
                       onPressed: () {
                         NetworkCall.networkCall(
                           future: () async {
-                            await Future.delayed(Duration(seconds: 3));
+                            await AuthService.instance.signOut();
+                          },
+                          onError: (error, stackTrace) {
+                            AppToaster.showToast(
+                              'Error',
+                              subTitle: error.toString(),
+                              type: ToastificationType.error,
+                            );
+                            log(error.toString(), stackTrace: stackTrace);
                           },
                           onComplete: (_) {
                             AppToaster.showToast(

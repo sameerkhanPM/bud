@@ -1,8 +1,11 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 class SignInController extends GetxController {
@@ -25,8 +28,9 @@ class SignInController extends GetxController {
       },
       onComplete: (_) {
         AppToaster.showToast(
-          'Login Successful',
-          subTitle: 'Credential verified now you can use the application',
+          'Account Created',
+          subTitle:
+              'We created the account for you now you can use the application',
         );
         R.router.goNamed(SubscriptionView.name);
       },
@@ -37,7 +41,15 @@ class SignInController extends GetxController {
     await NetworkCall.networkCall(
       formKey: formKey,
       future: () async {
-        await Future.delayed(Duration(seconds: 2));
+        await AuthRepository.instance.signIn(email: emailController.text, password: passwordController.text);
+      },
+      onError: (error, stackTrace) {
+        AppToaster.showToast(
+          'Error',
+          subTitle: error.toString(),
+          type: ToastificationType.error,
+        );
+        log(error.toString(), stackTrace: stackTrace);
       },
       onComplete: (_) {
         AppToaster.showToast(
