@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/views/demo_songs_view.dart';
 
 class DemoSongsWidget extends StatelessWidget {
   const DemoSongsWidget({super.key});
@@ -55,8 +57,8 @@ class DemoSongsWidget extends StatelessWidget {
             PrimaryButton(
               labelText: 'View Demo Songs ->',
               borderRadius: 10,
-              onPressed: () async {
-                
+              onPressed: ()  {
+                context.goNamed(DemoSongsView.name);
               },
               isExpanded: true,
             ),

@@ -1,20 +1,30 @@
+import 'dart:developer';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 
 class MusicPlayerController extends GetxController
     with GetTickerProviderStateMixin {
+  final MusicPlayerModel musicPlayer;
+  MusicPlayerController({required this.musicPlayer});
   late final AudioPlayer player;
   late final AnimationController animationController;
+
+  int currentIndex = 0;
+  late MusicModel currentMusic;
 
   Duration totalDuration = Duration.zero;
   Duration currentPosition = Duration.zero;
 
   bool isPlaying = false;
   bool isLooping = false;
+  bool isLoading = false;
 
   @override
-  void onInit() {
+  Future<void> onInit() async {
     super.onInit();
 
     animationController = AnimationController(
@@ -22,12 +32,25 @@ class MusicPlayerController extends GetxController
       duration: const Duration(milliseconds: 300),
     );
 
+    currentIndex = musicPlayer.currentIndex;
+    currentMusic = musicPlayer.musicList[currentIndex];
+    Source musicSource;
+    switch (currentMusic.source) {
+      case AudioSource.asset:
+        musicSource = AssetSource(currentMusic.audioPath);
+      case AudioSource.network:
+        musicSource = UrlSource(currentMusic.audioPath);
+      default:
+        musicSource = UrlSource(currentMusic.audioPath);
+    }
+    log('AUDIO LOADING');
+    isLoading = true;
     player = AudioPlayer();
-    player.setSource(AssetSource('music/dummy_1.mp3'));
 
     // Update total duration
     player.onDurationChanged.listen((duration) {
       totalDuration = duration;
+      isLoading = false;
       update();
     });
 
@@ -54,6 +77,9 @@ class MusicPlayerController extends GetxController
         update();
       }
     });
+
+    await player.setSource(musicSource);
+    update();
   }
 
   void toggleAudioPlayPause() async {
@@ -77,9 +103,68 @@ class MusicPlayerController extends GetxController
     player.seek(position);
   }
 
+  bool canGoNext() {
+    return currentIndex < musicPlayer.musicList.length - 1;
+  }
+
+  bool canGoPrevious() {
+    return currentIndex > 0;
+  }
+
+  Future<void> playNext() async {
+    if (!canGoNext()) return;
+
+    currentIndex++;
+    await _loadMusic();
+  }
+
+  Future<void> playPrevious() async {
+    if (!canGoPrevious()) return;
+
+    currentIndex--;
+    await _loadMusic();
+  }
+
+  Future<void> _loadMusic() async {
+    isLoading = true;
+    currentPosition = Duration.zero;
+    totalDuration = Duration.zero;
+    update();
+
+    currentMusic = musicPlayer.musicList[currentIndex];
+    Source musicSource;
+    switch (currentMusic.source) {
+      case AudioSource.asset:
+        musicSource = AssetSource(currentMusic.audioPath);
+        break;
+      case AudioSource.network:
+        musicSource = UrlSource(currentMusic.audioPath);
+        break;
+      default:
+        musicSource = UrlSource(currentMusic.audioPath);
+    }
+
+    await player.stop();
+    await player.setSource(musicSource);
+
+    // If it was playing, resume playback after source is set
+    // The duration will be updated by the listener
+    if (isPlaying) {
+      await player.resume();
+    }
+  }
+
   String formatTime(Duration d) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
     return "${twoDigits(d.inMinutes)}:${twoDigits(d.inSeconds.remainder(60))}";
+  }
+
+  Duration get remainingTime {
+    if (totalDuration.inMilliseconds == 0) {
+      return Duration.zero;
+    }
+    final remaining = totalDuration - currentPosition;
+    return remaining.isNegative ? Duration.zero : remaining;
   }
 
   @override

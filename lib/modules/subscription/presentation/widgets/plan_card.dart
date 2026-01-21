@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
-import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 
-enum PlanType { monthly, yearly }
+enum PlanType { silver, gold, platinum }
 
 class PlanCard extends StatelessWidget {
   final PlanType planType;
@@ -21,9 +19,78 @@ class PlanCard extends StatelessWidget {
     this.onTap,
   });
 
+  String get _planName {
+    switch (planType) {
+      case PlanType.silver:
+        return 'Silver Plan';
+      case PlanType.gold:
+        return 'Gold Plan';
+      case PlanType.platinum:
+        return 'Platinum Plan';
+    }
+  }
+
+  String get _planPrice {
+    switch (planType) {
+      case PlanType.silver:
+        return '\$0.99';
+      case PlanType.gold:
+        return '\$1.99';
+      case PlanType.platinum:
+        return '\$19.99';
+    }
+  }
+
+  String get _planPriceSuffix {
+    switch (planType) {
+      case PlanType.silver:
+        return ' — One-Time Access';
+      case PlanType.gold:
+        return ' — Subscription';
+      case PlanType.platinum:
+        return ' — Premium Access';
+    }
+  }
+
+  List<String> get _planFeatures {
+    switch (planType) {
+      case PlanType.silver:
+        return [
+          'Includes 7 base songs',
+          'Ad-supported listening',
+          'No subscription required',
+          'Access to Marketplace Bundles',
+        ];
+      case PlanType.gold:
+        return [
+          'Includes 7 base songs',
+          '3 free bundle downloads per year',
+          'Additional bundles available for purchase',
+          'Each bundle includes at least 3 songs or ambient soundscapes + bonus materials',
+        ];
+      case PlanType.platinum:
+        return [
+          'Full access to all songs',
+          'Up to 5 Marketplace bundle downloads per year at no additional cost',
+          'Additional bundles available for purchase',
+          'Each bundle includes at least 3 songs or ambient soundscapes + bonus materials',
+        ];
+    }
+  }
+
+  String? get _planBadge {
+    switch (planType) {
+      case PlanType.silver:
+        return null;
+      case PlanType.gold:
+        return null;
+      case PlanType.platinum:
+        return 'Best Value';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    bool isYearly = planType == PlanType.yearly;
     TextTheme textTheme = Theme.of(context).textTheme;
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
@@ -40,9 +107,7 @@ class PlanCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             smoothness: 1,
             side: isSelected
-                ? BorderSide(
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
-                  )
+                ? BorderSide(color: colorScheme.primary, width: 2)
                 : BorderSide.none,
           ),
           color: isDarkMode
@@ -65,11 +130,13 @@ class PlanCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SvgPicture.asset(
-                  isYearly ? AppAssets.yearlyPlan : AppAssets.monthlyPlan,
-                  color: colorScheme.onSurface,
+                Text(
+                  _planName,
+                  style: textTheme.headlineSmall!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                if (isYearly)
+                if (_planBadge != null)
                   Container(
                     padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
                     decoration: ShapeDecoration(
@@ -79,49 +146,53 @@ class PlanCard extends StatelessWidget {
                       ),
                       color: colorScheme.primary,
                     ),
-                    child: Text('Save 30%', style: textTheme.labelSmall!.copyWith(color: colorScheme.onPrimary)),
+                    child: Text(
+                      _planBadge!,
+                      style: textTheme.labelSmall!.copyWith(
+                        color: colorScheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
               ],
             ),
             10.height,
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  isYearly ? 'Annual Plan' : 'Monthly Plan',
-                  style: textTheme.headlineSmall,
-                ),
-                Spacer(),
-                Text(
-                  isYearly ? '\$39.99' : '\$4.99',
-                  style: textTheme.headlineSmall,
+                  _planPrice,
+                  style: textTheme.headlineMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
-                  isYearly ? ' /year' : ' /month',
-                  style: textTheme.headlineSmall!.copyWith(fontSize: 12),
+                  _planPriceSuffix,
+                  style: textTheme.labelMedium!.copyWith(fontSize: 12),
                 ),
               ],
             ),
             10.height,
-
             Divider(color: colorScheme.onSurface.withValues(alpha: 0.15)),
             10.height,
-            ...[
-              'Unlimited pet relaxation playlists',
-              'Offline playback',
-              'Ad-free experience',
-              'Pet photo gallery',
-              'Customize music thumbnail',
-            ].map(
+            ..._planFeatures.map(
               (e) => Padding(
-                padding: EdgeInsetsGeometry.only(top: 5),
+                padding: EdgeInsets.only(top: 8),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.done_sharp),
-                    3.width,
-                    Text(
-                      e,
-                      style: textTheme.labelMedium!.copyWith(
-                        fontWeight: FontWeight.normal,
+                    Icon(
+                      Icons.check_circle,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    8.width,
+                    Expanded(
+                      child: Text(
+                        e,
+                        style: textTheme.labelMedium!.copyWith(
+                          fontWeight: FontWeight.normal,
+                        ),
                       ),
                     ),
                   ],

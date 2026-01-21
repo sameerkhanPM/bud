@@ -28,15 +28,23 @@ class SignUpController extends GetxController {
   Future<void> socialLogin() async {
     await NetworkCall.networkCall(
       future: () async {
+        // await AuthRepository.instance.signInWithGoogle();
         await Future.delayed(Duration(seconds: 2));
       },
       onComplete: (_) {
         AppToaster.showToast(
-          'Account Created',
-          subTitle:
-              'We created the account for you now you can use the application',
+          'Login Successful',
+          subTitle: 'You are now logged in to your account',
         );
         R.router.goNamed(SubscriptionView.name);
+      },
+      onError: (error, stackTrace) {
+        AppToaster.showToast(
+          'Error',
+          subTitle: error.toString(),
+          type: ToastificationType.error,
+        );
+        log(error.toString(), stackTrace: stackTrace);
       },
     );
   }

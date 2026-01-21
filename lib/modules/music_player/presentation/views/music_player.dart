@@ -15,12 +15,11 @@ import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart
 import 'package:key_change_entertainment/core/helper/app_utils.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 
 class InvisibleSliderThumbShape extends RoundSliderThumbShape {
-  const InvisibleSliderThumbShape({
-    super.enabledThumbRadius = 8.0,
-  });
+  const InvisibleSliderThumbShape({super.enabledThumbRadius = 8.0});
 
   @override
   void paint(
@@ -46,8 +45,9 @@ class MusicPlayer extends StatelessWidget {
     BuildContext context,
     GoRouterState state, {
     super.key,
+    required this.musicPlayer,
   });
-
+  final MusicPlayerModel musicPlayer;
   static final String path = '/music-player';
   static final String name = 'music-player';
 
@@ -57,13 +57,13 @@ class MusicPlayer extends StatelessWidget {
     TextTheme textTheme = Theme.of(context).textTheme;
 
     return GetBuilder(
-      init: MusicPlayerController(),
+      init: MusicPlayerController(musicPlayer: musicPlayer),
       builder: (controller) {
         return Scaffold(
           body: Stack(
             children: [
               Image.asset(
-                'assets/images/dummy_image_1.png',
+                controller.currentMusic.image,
                 fit: BoxFit.fill,
                 height: double.infinity,
                 width: double.infinity,
@@ -120,17 +120,20 @@ class MusicPlayer extends StatelessWidget {
                           fit: StackFit.expand,
 
                           children: [
-                            Container(
-                              clipBehavior: Clip.hardEdge,
-                              decoration: ShapeDecoration(
-                                shape: SmoothRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  smoothness: 1,
+                            Hero(
+                              tag: controller.currentMusic.audioPath,
+                              child: Container(
+                                clipBehavior: Clip.hardEdge,
+                                decoration: ShapeDecoration(
+                                  shape: SmoothRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    smoothness: 1,
+                                  ),
                                 ),
-                              ),
-                              child: Image.asset(
-                                'assets/images/dummy_image_1.png',
-                                fit: BoxFit.cover,
+                                child: Image.asset(
+                                  controller.currentMusic.image,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                             Row(
@@ -165,14 +168,15 @@ class MusicPlayer extends StatelessWidget {
                       ),
                       40.height,
                       Text(
-                        'Chances Of Rain',
+                        controller.currentMusic.name,
                         style: textTheme.headlineMedium!.copyWith(
                           fontSize: 20.sp,
                           color: AppColors.kWhite,
                         ),
                       ),
                       Text(
-                        'Summer theme',
+                        controller.currentMusic.subTitle ??
+                            controller.currentMusic.name,
                         style: textTheme.labelMedium!.copyWith(
                           color: AppColors.kWhite,
                         ),
@@ -182,12 +186,35 @@ class MusicPlayer extends StatelessWidget {
                         children: [
                           SvgPicture.asset(AppAssets.shuffleIcon),
                           Spacer(),
-                          SvgPicture.asset(AppAssets.skipPrevious),
+                          Opacity(
+                            opacity:
+                                (controller.canGoPrevious() &&
+                                    !controller.isLoading)
+                                ? 1.0
+                                : 0.5,
+                            child: AbsorbPointer(
+                              absorbing:
+                                  !controller.canGoPrevious() ||
+                                  controller.isLoading,
+                              child: GestureDetector(
+                                onTap: () {
+                                  if (controller.canGoPrevious() &&
+                                      !controller.isLoading) {
+                                    HapticFeedback.lightImpact();
+                                    controller.playPrevious();
+                                  }
+                                },
+                                child: SvgPicture.asset(AppAssets.skipPrevious),
+                              ),
+                            ),
+                          ),
                           30.width,
                           GestureDetector(
                             onTap: () {
-                              HapticFeedback.lightImpact();
-                              controller.toggleAudioPlayPause();
+                              if (!controller.isLoading) {
+                                HapticFeedback.lightImpact();
+                                controller.toggleAudioPlayPause();
+                              }
                             },
                             child: Container(
                               height: 66,
@@ -197,24 +224,65 @@ class MusicPlayer extends StatelessWidget {
                                 color: AppColors.kWhite,
                               ),
                               alignment: Alignment.center,
-                              child: AnimatedIcon(
-                                icon: AnimatedIcons.play_pause,
-                                color: AppColors.kBlack,
-                                size: 40,
-                                progress: controller.animationController,
-                              ),
+                              child: controller.isLoading
+                                  ? SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppColors.kBlack,
+                                            ),
+                                      ),
+                                    )
+                                  : AnimatedIcon(
+                                      icon: AnimatedIcons.play_pause,
+                                      color: AppColors.kBlack,
+                                      size: 40,
+                                      progress: controller.animationController,
+                                    ),
                             ),
                           ),
                           30.width,
-                          SvgPicture.asset(AppAssets.skipForward),
+                          Opacity(
+                            opacity:
+                                (controller.canGoNext() &&
+                                    !controller.isLoading)
+                                ? 1.0
+                                : 0.5,
+                            child: AbsorbPointer(
+                              absorbing:
+                                  !controller.canGoNext() ||
+                                  controller.isLoading,
+                              child: GestureDetector(
+                                onTap: () {
+                                  if (controller.canGoNext() &&
+                                      !controller.isLoading) {
+                                    HapticFeedback.lightImpact();
+                                    controller.playNext();
+                                  }
+                                },
+                                child: SvgPicture.asset(AppAssets.skipForward),
+                              ),
+                            ),
+                          ),
                           Spacer(),
-                          GestureDetector(
-                            onTap: controller.toggleLoop,
-                            child: SvgPicture.asset(
-                              AppAssets.loopIcon,
-                              color: controller.isLooping
-                                  ? Colors.greenAccent
-                                  : AppColors.kWhite,
+                          Opacity(
+                            opacity: controller.isLoading ? 0.5 : 1.0,
+                            child: AbsorbPointer(
+                              absorbing: controller.isLoading,
+                              child: GestureDetector(
+                                onTap: controller.isLoading
+                                    ? null
+                                    : controller.toggleLoop,
+                                child: SvgPicture.asset(
+                                  AppAssets.loopIcon,
+                                  color: controller.isLooping
+                                      ? Colors.greenAccent
+                                      : AppColors.kWhite,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -231,9 +299,13 @@ class MusicPlayer extends StatelessWidget {
                               ? 0
                               : controller.currentPosition.inMilliseconds /
                                     controller.totalDuration.inMilliseconds,
-                          onChanged: (v) => controller.seekTo(v),
+                          onChanged: controller.isLoading
+                              ? null
+                              : (v) => controller.seekTo(v),
                           activeColor: AppColors.kWhite,
-                          inactiveColor: AppColors.kWhite.withValues(alpha: 0.2),
+                          inactiveColor: AppColors.kWhite.withValues(
+                            alpha: 0.2,
+                          ),
                           padding: EdgeInsets.zero,
                           allowedInteraction: SliderInteraction.tapAndSlide,
                         ),
@@ -248,15 +320,25 @@ class MusicPlayer extends StatelessWidget {
                               color: AppColors.kWhite,
                             ),
                           ),
-                          Text(
-                            controller.formatTime(
-                              controller.totalDuration -
-                                  controller.currentPosition,
-                            ),
-                            style: textTheme.labelMedium!.copyWith(
-                              color: AppColors.kWhite,
-                            ),
-                          ),
+                          controller.isLoading
+                              ? SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      AppColors.kWhite,
+                                    ),
+                                  ),
+                                )
+                              : Text(
+                                  controller.formatTime(
+                                    controller.remainingTime,
+                                  ),
+                                  style: textTheme.labelMedium!.copyWith(
+                                    color: AppColors.kWhite,
+                                  ),
+                                ),
                         ],
                       ),
                       20.height,

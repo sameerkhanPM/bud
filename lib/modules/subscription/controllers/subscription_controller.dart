@@ -5,7 +5,7 @@ import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
 
 class SubscriptionController extends GetxController {
-  PlanType _planType = PlanType.monthly;
+  PlanType _planType = PlanType.silver;
   PlanType get planType => _planType;
 
   void selectPlanType(PlanType type) {
@@ -24,7 +24,7 @@ class SubscriptionController extends GetxController {
 
           subTitle: 'Congratulations, You are good to go',
         );
-      onComplete.call();
+        onComplete.call();
       },
     );
   }

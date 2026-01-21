@@ -31,6 +31,14 @@ class AuthRepository {
     } 
   }
 
+  Future<void> signInWithGoogle() async {
+    try {
+      await AuthService.instance.signInWithGoogle();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<void> signIn({
     required String email,
     required String password,

@@ -76,9 +76,20 @@ class AuthService {
     }
   }
 
+ Future<UserCredential> signInWithGoogle() async {
+try {
+  GoogleAuthProvider googleAuthProvider = GoogleAuthProvider();
+
+    return await _auth.signInWithProvider(GoogleAuthProvider());
+} catch (e) {
+  rethrow;
+}
+}
+
   Future<void> signOut() async {
     try {
       await _auth.signOut();
+
     } catch (e) {
       rethrow;
     }

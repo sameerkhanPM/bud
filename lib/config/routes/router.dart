@@ -4,6 +4,7 @@ import 'package:key_change_entertainment/config/routes/app_shell_router.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/splash/splash_view.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/views/demo_songs_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 typedef R = AppRouter;
@@ -38,6 +39,13 @@ class AppRouter {
         path: SubscriptionView.path,
         name: SubscriptionView.name,
         builder: SubscriptionView.builder,
+        routes: [
+          GoRoute(
+            path: DemoSongsView.path,
+            name: DemoSongsView.name,
+            builder: DemoSongsView.builder,
+          ),
+        ],
       ),
     ],
   );

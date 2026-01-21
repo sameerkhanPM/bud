@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -9,6 +10,8 @@ import 'package:key_change_entertainment/core/components/smooth_corner/smooth_re
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 
@@ -21,19 +24,71 @@ class HomeView extends StatelessWidget {
 
   static final String name = 'home';
   static final String path = '/home';
-  static final List<String> _browseByMood = [
-    'Forest Raining',
-    'Rainy Window',
-    'Seaside Sunset',
-    'Peaceful Forest',
-    'Morning Meadow',
+
+  static const List<MusicModel> _browseByMood = [
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Forest Raining',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Rainy Window',
+      image: 'assets/images/dummy_image_2.png',
+    ),
+    MusicModel(
+      audioPath: 'music/curiosity.wav',
+      source: AudioSource.asset,
+      name: 'Seaside Sunset',
+      image: 'assets/images/dummy_image_3.png',
+    ),
+    MusicModel(
+      audioPath: 'music/austin\'s_revenge.wav',
+      source: AudioSource.asset,
+      name: 'Peaceful Forest',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/ladybird.wav',
+      source: AudioSource.asset,
+      name: 'Morning Meadow',
+      image: 'assets/images/dummy_image_4.png',
+    ),
   ];
-  static final List<String> _recommendations = [
-    'Chances Of Rain',
-    'Show Daze',
-    'Astro\'s Dream',
-    'Curiosity',
-    'Morning Meadow',
+
+  static const List<MusicModel> _recommendations = [
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Chances Of Rain',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Snow Daze',
+      image: 'assets/images/dummy_image_2.png',
+    ),
+    MusicModel(
+      audioPath: 'music/curiosity.wav',
+      source: AudioSource.asset,
+      name: 'Curiosity',
+      image: 'assets/images/dummy_image_3.png',
+    ),
+    MusicModel(
+      audioPath: 'music/austin\'s_revenge.wav',
+      source: AudioSource.asset,
+      name: 'Astro\'s Dream',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/ladybird.wav',
+      source: AudioSource.asset,
+      name: 'Ladybird',
+      image: 'assets/images/dummy_image_4.png',
+    ),
   ];
   @override
   Widget build(BuildContext context) {
@@ -71,7 +126,22 @@ class HomeView extends StatelessWidget {
             15.height,
             GestureDetector(
               onTap: () {
-                context.goNamed(MusicPlayer.name);
+                HapticFeedback.lightImpact();
+                context.pushNamed(
+                  MusicPlayer.name,
+                  extra: MusicPlayerModel(
+                    musicList: [
+                        MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      subTitle: 'Soothing piano under gentle crackle sounds.',
+      name: 'Warm Winter Glow',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+                    ],
+                    currentIndex: 0,
+                  ),
+                );
               },
               child: SizedBox(
                 width: double.infinity,
@@ -172,32 +242,41 @@ class HomeView extends StatelessWidget {
                   int index = _browseByMood.indexOf(e);
                   return Padding(
                     padding: const EdgeInsets.only(right: 10),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          height: 100,
-                          width: 100,
-                          clipBehavior: Clip.hardEdge,
-                          decoration: ShapeDecoration(
-                            shape: SmoothRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              smoothness: 1,
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        context.pushNamed(
+                          MusicPlayer.name,
+                          extra: MusicPlayerModel(
+                            musicList: _browseByMood,
+                            currentIndex: index,
+                          ),
+                        );
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            height: 100,
+                            width: 100,
+                            clipBehavior: Clip.hardEdge,
+                            decoration: ShapeDecoration(
+                              shape: SmoothRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                smoothness: 1,
+                              ),
+                            ),
+                            child: Image.asset(e.image, fit: BoxFit.cover),
+                          ),
+                          10.height,
+                          Text(
+                            e.name,
+                            style: textTheme.labelMedium!.copyWith(
+                              fontWeight: FontWeight.normal,
                             ),
                           ),
-                          child: Image.asset(
-                            'assets/images/dummy_image_${index + 1}.png',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        10.height,
-                        Text(
-                          e,
-                          style: textTheme.labelMedium!.copyWith(
-                            fontWeight: FontWeight.normal,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 }).toList(),
@@ -214,71 +293,83 @@ class HomeView extends StatelessWidget {
               itemCount: _recommendations.length,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                return Container(
-                  margin: EdgeInsets.only(bottom: 10),
-                  padding: EdgeInsets.all(6),
-                  decoration: ShapeDecoration(
-                    shape: SmoothRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      smoothness: 1,
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    context.pushNamed(
+                      MusicPlayer.name,
+                      extra: MusicPlayerModel(
+                        musicList: _recommendations,
+                        currentIndex: index,
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin: EdgeInsets.only(bottom: 10),
+                    padding: EdgeInsets.all(6),
+                    decoration: ShapeDecoration(
+                      shape: SmoothRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        smoothness: 1,
+                      ),
+                      shadows: [
+                        BoxShadow(
+                          offset: Offset(0, 39),
+                          color: AppColors.kBlack.withValues(alpha: 0.1),
+                          blurRadius: 148.4,
+                        ),
+                      ],
+                      color: isDarkMode
+                          ? colorScheme.onSurface.withValues(alpha: 0.07)
+                          : colorScheme.surface,
                     ),
-                    shadows: [
-                      BoxShadow(
-                        offset: Offset(0, 39),
-                        color: AppColors.kBlack.withValues(alpha: 0.1),
-                        blurRadius: 148.4,
-                      ),
-                    ],
-                    color: isDarkMode
-                        ? colorScheme.onSurface.withValues(alpha: 0.07)
-                        : colorScheme.surface,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        height: 46,
-                        width: 46,
-                        clipBehavior: Clip.hardEdge,
-                        decoration: ShapeDecoration(
-                          shape: SmoothRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            smoothness: 1,
-                          ),
-                        ),
-                        child: Image.asset(
-                          'assets/images/dummy_image_${index + 1}.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      10.width,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _recommendations[index],
-                            style: textTheme.headlineMedium!.copyWith(
-                              fontSize: 12.sp,
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 46,
+                          width: 46,
+                          clipBehavior: Clip.hardEdge,
+                          decoration: ShapeDecoration(
+                            shape: SmoothRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              smoothness: 1,
                             ),
                           ),
-                          3.height,
-                          Text(
-                            'Summer theme  2:45',
-                            style: textTheme.labelMedium!.copyWith(
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.normal,
-                            ),
+                          child: Image.asset(
+                            _recommendations[index].image,
+                            fit: BoxFit.cover,
                           ),
-                        ],
-                      ),
-                      Spacer(),
-                      IconButton(
-                        onPressed: () {},
-                        icon: Icon(
-                          Icons.more_vert_rounded,
-                          color: colorScheme.onSurface,
                         ),
-                      ),
-                    ],
+                        10.width,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _recommendations[index].name,
+                              style: textTheme.headlineMedium!.copyWith(
+                                fontSize: 12.sp,
+                              ),
+                            ),
+                            3.height,
+                            Text(
+                              'Summer theme  2:45',
+                              style: textTheme.labelMedium!.copyWith(
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Spacer(),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(
+                            Icons.more_vert_rounded,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

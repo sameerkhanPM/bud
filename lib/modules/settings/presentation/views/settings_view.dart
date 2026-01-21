@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +14,10 @@ import 'package:key_change_entertainment/core/components/smooth_corner/smooth_re
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/core/services/auth_service.dart';
+import 'package:key_change_entertainment/core/utils/network_call.dart';
+import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
@@ -137,33 +143,43 @@ class SettingsView extends StatelessWidget {
                           child: SlideAnimation(
                             verticalOffset: 50.0,
                             child: FadeInAnimation(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 7.5,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    context.goNamed(
-                                      _settingItems[index]['route']!,
-                                    );
-                                  },
+                              child: InkWell(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  context.goNamed(
+                                    _settingItems[index]['route']!,
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 7.5,
+                                  ),
                                   child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
-                                      SvgPicture.asset(
-                                        _settingItems[index]['icon']!,
-                                        color: colorScheme.onSurface,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            _settingItems[index]['icon']!,
+                                            color: colorScheme.onSurface,
+                                          ),
+                                          12.width,
+                                          Text(
+                                            _settingItems[index]['name']!,
+                                            style: textTheme.headlineMedium!
+                                                .copyWith(
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                      12.width,
-                                      Text(
-                                        _settingItems[index]['name']!,
-                                        style: textTheme.headlineMedium!
-                                            .copyWith(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
-                                      Spacer(),
+
                                       Icon(
                                         Icons.arrow_forward_ios_rounded,
                                         color: colorScheme.onSurface.withValues(
@@ -189,7 +205,29 @@ class SettingsView extends StatelessWidget {
                     ),
                     child: PrimaryButton(
                       labelText: 'Logout',
-                      onPressed: () {},
+                      onPressed: () {
+                        NetworkCall.networkCall(
+                          future: () async {
+                            await AuthService.instance.signOut();
+                          },
+                          onError: (error, stackTrace) {
+                            AppToaster.showToast(
+                              'Error',
+                              subTitle: error.toString(),
+                              type: ToastificationType.error,
+                            );
+                            log(error.toString(), stackTrace: stackTrace);
+                          },
+                          onComplete: (_) {
+                            AppToaster.showToast(
+                              'Logout',
+                              subTitle: 'You logged out',
+                              type: ToastificationType.error,
+                            );
+                            context.goNamed(SignUpView.name);
+                          },
+                        );
+                      },
                       isExpanded: true,
                       backgroundColor: colorScheme.error,
                       labelColor: colorScheme.onError,

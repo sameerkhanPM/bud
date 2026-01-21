@@ -3,14 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/app.dart';
 import 'package:key_change_entertainment/modules/dashboard/presentation/views/dashboard_view.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
-import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/music/presentation/views/music_view.dart';
+import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
+import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/photos/presentation/views/photo_view.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
-import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/settings_view.dart';
 
 class AppShellRouter {
@@ -38,7 +39,22 @@ class AppShellRouter {
                 path: MusicPlayer.path,
                 name: MusicPlayer.name,
                 parentNavigatorKey: navigatorKey,
-                builder: MusicPlayer.builder,
+                builder: (context, state) {
+                  final MusicPlayerModel? musicPlayer =
+                      state.extra as MusicPlayerModel?;
+                  if (musicPlayer == null) {
+                    return Scaffold(
+                      body: Center(
+                        child: Text('Music Player required in extra'),
+                      ),
+                    );
+                  }
+                  return MusicPlayer.builder(
+                    context,
+                    state,
+                    musicPlayer: musicPlayer,
+                  );
+                },
               ),
             ],
           ),

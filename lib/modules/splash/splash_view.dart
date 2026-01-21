@@ -8,7 +8,7 @@ import 'package:key_change_entertainment/core/components/smooth_corner/smooth_re
 import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
-import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
+import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView.builder(
@@ -72,11 +72,10 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
     Timer(Duration(seconds: 4), () {
       setState(() {
         if (AuthService.instance.isLoggedIn) {
-          context.goNamed(SubscriptionView.name);
+          context.goNamed(HomeView.name);
         } else {
           context.goNamed(SignUpView.name);
         }
-
       });
     });
   }

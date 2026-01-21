@@ -10,6 +10,7 @@ import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart
 import 'package:key_change_entertainment/core/helper/app_utils.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
+import 'package:key_change_entertainment/modules/photos/presentation/widgets/full_screen_image_viewer.dart';
 
 class PhotoView extends StatelessWidget {
   const PhotoView.builder(
@@ -73,21 +74,33 @@ class PhotoView extends StatelessWidget {
                     columnCount: 3,
                     child: ScaleAnimation(
                       child: FadeInAnimation(
-                        child: Container(
-                          height: 115,
-                          width: 115,
-                          clipBehavior: Clip.hardEdge,
-                          decoration: ShapeDecoration(
-                            shape: SmoothRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              smoothness: 1,
-                            ),
-                          ),
-                          child: Image.asset(
-                            'assets/images/photo_${index + 1}.png',
-                            fit: BoxFit.fill,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => FullScreenImageViewer(
+                                  initialIndex: index,
+                                  totalImages: 9,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
                             height: 115,
                             width: 115,
+                            clipBehavior: Clip.hardEdge,
+                            decoration: ShapeDecoration(
+                              shape: SmoothRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                smoothness: 1,
+                              ),
+                            ),
+                            child: Image.asset(
+                              'assets/images/photo_${index + 1}.png',
+                              fit: BoxFit.fill,
+                              height: 115,
+                              width: 115,
+                            ),
                           ),
                         ),
                       ),
