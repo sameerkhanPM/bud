@@ -21,9 +21,11 @@ import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/change_password.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/support_center.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView.builder(
@@ -54,7 +56,7 @@ class SettingsView extends StatelessWidget {
     {
       'name': 'Change Password',
       'icon': 'assets/icons/change_password_icon.svg',
-      'route': '',
+      'route': ChangePassword.name,
     },
     {
       'name': 'Subscription Management',
@@ -64,7 +66,7 @@ class SettingsView extends StatelessWidget {
     {
       'name': 'Support Center',
       'icon': 'assets/icons/support_center_icon.svg',
-      'route': '',
+      'route': SupportCenter.name,
     },
     {
       'name': 'Privacy Policy',

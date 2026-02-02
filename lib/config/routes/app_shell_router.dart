@@ -9,10 +9,12 @@ import 'package:key_change_entertainment/modules/music_player/presentation/views
 import 'package:key_change_entertainment/modules/photos/presentation/views/photo_view.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/change_password.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/faq.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/playback_and_audio.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/privacy_policy.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/settings_view.dart';
+import 'package:key_change_entertainment/modules/settings/presentation/views/support_center.dart';
 
 class AppShellRouter {
   static StatefulShellRoute get shellRoute => _shellRoute;
@@ -95,9 +97,21 @@ class AppShellRouter {
                 parentNavigatorKey: navigatorKey,
               ),
               GoRoute(
+                path: ChangePassword.path,
+                name: ChangePassword.name,
+                builder: ChangePassword.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
                 path: AppearanceAndPersonalization.path,
                 name: AppearanceAndPersonalization.name,
                 builder: AppearanceAndPersonalization.builder,
+                parentNavigatorKey: navigatorKey,
+              ),
+              GoRoute(
+                path: SupportCenter.path,
+                name: SupportCenter.name,
+                builder: SupportCenter.builder,
                 parentNavigatorKey: navigatorKey,
               ),
               GoRoute(

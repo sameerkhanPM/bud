@@ -62,12 +62,18 @@ class SecondaryTextField extends StatefulWidget {
 
 class _SecondaryTextFieldState extends State<SecondaryTextField> {
   Timer? _debounce;
-  final bool _obscureText = true;
+  bool _obscureText = true;
 
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       widget.onChanged?.call(query);
+    });
+  }
+
+  void _togglePasswordVisibility() {
+    setState(() {
+      _obscureText = !_obscureText;
     });
   }
 
@@ -150,7 +156,25 @@ class _SecondaryTextFieldState extends State<SecondaryTextField> {
         suffixStyle: Theme.of(
           context,
         ).textTheme.labelSmall!.copyWith(fontSize: 12.sp),
-        suffixIcon: widget.suffix,
+        suffixIcon: widget.isPasswordField
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.suffix != null) widget.suffix!,
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: GestureDetector(
+                      onTap: _togglePasswordVisibility,
+                      child: Icon(
+                        _obscureText ? Icons.visibility_off : Icons.visibility,
+                        color: colorScheme.onSurface,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : widget.suffix,
         prefixIcon: widget.prefix != null
             ? Padding(
                 padding: const EdgeInsets.only(left: 15, right: 5),

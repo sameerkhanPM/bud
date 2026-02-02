@@ -315,6 +315,7 @@ class PrivacyPolicy extends StatelessWidget {
                   style: textTheme.titleMedium!.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -442,7 +443,7 @@ class PrivacyPolicy extends StatelessWidget {
           _buildContactItem(
             icon: Icons.email,
             label: 'Email',
-            value: 'support@keychangeentertainment.com',
+            value: 'support@keychangeent.com',
             textTheme: textTheme,
             colorScheme: colorScheme,
           ),
