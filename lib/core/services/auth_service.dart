@@ -45,9 +45,14 @@ class AuthService {
     }
   }
 
-  Future<void> signIn({required String email, required String password}) async {
+  Future<UserCredential?> signIn({
+    required String email,
+    required String password,
+  }) async {
     try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      final UserCredential userCredential = await _auth
+          .signInWithEmailAndPassword(email: email, password: password);
+      return userCredential;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'invalid-email':
@@ -80,9 +85,16 @@ class AuthService {
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
+      _googleSignIn.initialize(
+        serverClientId:
+            '724396708536-mcic2tn3kke4ecid8l4kkg3nhchojrlf.apps.googleusercontent.com',
+      );
+
       // 1. Trigger the Google Authentication flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn
-          .attemptLightweightAuthentication();
+      final GoogleSignInAccount? googleUser =
+          _googleSignIn.supportsAuthenticate()
+          ? await _googleSignIn.authenticate()
+          : await _googleSignIn.attemptLightweightAuthentication();
 
       // If the user closes the modal without signing in, return null
       if (googleUser == null) {

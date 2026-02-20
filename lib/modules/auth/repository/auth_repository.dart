@@ -18,7 +18,7 @@ class AuthRepository {
   }) async {
     try {
       await AuthService.instance.signUp(email, password);
-           UserModel user = UserModel(
+      UserModel user = UserModel(
         id: FirebaseAuth.instance.currentUser!.uid,
         email: email,
         fullName: fullName,
@@ -28,7 +28,7 @@ class AuthRepository {
       await Database.instance.users.doc(user.id).set(user);
     } catch (e) {
       rethrow;
-    } 
+    }
   }
 
   Future<void> signInWithGoogle() async {
@@ -39,12 +39,15 @@ class AuthRepository {
     }
   }
 
-  Future<void> signIn({
+  Future<UserCredential?> signIn({
     required String email,
     required String password,
   }) async {
     try {
-      await AuthService.instance.signIn(email: email, password: password);
+      return await AuthService.instance.signIn(
+        email: email,
+        password: password,
+      );
     } catch (e) {
       rethrow;
     }

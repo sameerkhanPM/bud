@@ -1,8 +1,11 @@
 import 'dart:developer';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
+import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
@@ -46,10 +49,11 @@ class SignInController extends GetxController {
   }
 
   Future<void> signIn() async {
+    UserCredential? userCredential;
     await NetworkCall.networkCall(
       formKey: formKey,
       future: () async {
-        await AuthRepository.instance.signIn(
+        userCredential = await AuthRepository.instance.signIn(
           email: emailController.text,
           password: passwordController.text,
         );
@@ -63,6 +67,14 @@ class SignInController extends GetxController {
         log(error.toString(), stackTrace: stackTrace);
       },
       onComplete: (_) {
+        CacheManager.instance.saveData(
+          AppConstants.username,
+          userCredential!.user!.displayName ?? 'John Doe',
+        );
+        CacheManager.instance.saveData(
+          AppConstants.email,
+          emailController.text,
+        );
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',

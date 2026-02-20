@@ -9,8 +9,20 @@ class Database {
     return _instance!;
   }
 
-  CollectionReference<UserModel> get users => FirebaseFirestore.instance.collection('users').withConverter(
-    fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
-    toFirestore: (user, _) => user.toJson(),
-  );
+  CollectionReference<UserModel> get users => FirebaseFirestore.instance
+      .collection('users')
+      .withConverter(
+        fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
+        toFirestore: (user, _) => user.toJson(),
+      );
+
+  // get user by id
+  Future<UserModel?> getUserById(String id) async {
+    try {
+      DocumentSnapshot<UserModel> snapshot = await users.doc(id).get();
+      return snapshot.data();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

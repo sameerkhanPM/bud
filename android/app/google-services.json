@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "724396708536-maq6ip0ilqpk8o1nqtepdue32juf68e6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.key_change_entertainment",
+            "certificate_hash": "28ab1e0a6da073ca61ad7368bb1f5ea04710bbe6"
+          }
+        },
+        {
           "client_id": "724396708536-mcic2tn3kke4ecid8l4kkg3nhchojrlf.apps.googleusercontent.com",
           "client_type": 3
         }
