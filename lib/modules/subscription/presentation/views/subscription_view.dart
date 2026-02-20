@@ -67,6 +67,7 @@ class SubscriptionView extends StatelessWidget {
                   children: [
                     PrimaryActionButton(
                       actionText: 'Logout',
+                      textColor: colorScheme.primary,
                       onPressed: () {
                         NetworkCall.networkCall(
                           future: () async {
@@ -94,9 +95,9 @@ class SubscriptionView extends StatelessWidget {
                         Platform.isIOS
                             ? Icons.arrow_back_ios_new_rounded
                             : Icons.arrow_back,
-                        color: colorScheme.error,
+                        color: colorScheme.primary,
                       ),
-                      textColor: colorScheme.error,
+                      // textColor: colorScheme.error,
                     ),
                     Text('Choose Your Plan', style: textTheme.headlineMedium),
                     Text(

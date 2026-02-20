@@ -16,13 +16,14 @@ class KeyChangeEntertainmentApp extends StatelessWidget {
     return GetBuilder(
       init: ThemeManager(),
       builder: (controller) {
+        final size = MediaQuery.of(context).size;
         return ToastificationWrapper(
           child: GestureDetector(
             onTap: () {
               FocusScope.of(context).unfocus();
             },
             child: ScreenUtilInit(
-              designSize: Size(402, 874),
+              designSize: size,
               minTextAdapt: true,
               builder: (_, _) {
                 return MaterialApp.router(

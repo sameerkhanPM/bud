@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -63,6 +60,19 @@ class DefaultFirebaseOptions {
     messagingSenderId: '724396708536',
     projectId: 'key-change-entertainment',
     storageBucket: 'key-change-entertainment.firebasestorage.app',
+    androidClientId: '724396708536-2ehkjiftg7kuot9c0i6mqcqk75kt2lmi.apps.googleusercontent.com',
+    iosClientId: '724396708536-0s4lials5ud1ekj80f7onjt2kqspa7sk.apps.googleusercontent.com',
     iosBundleId: 'com.example.keyChangeEntertainment',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAomNzKRRxmRY3qtSBfTDmcsDYOS5CGI9Q',
+    appId: '1:724396708536:web:506161c55fd7c8b280da4d',
+    messagingSenderId: '724396708536',
+    projectId: 'key-change-entertainment',
+    authDomain: 'key-change-entertainment.firebaseapp.com',
+    storageBucket: 'key-change-entertainment.firebasestorage.app',
+    measurementId: 'G-KX1JW2JS7Z',
+  );
+
 }

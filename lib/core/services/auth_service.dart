@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   AuthService._();
@@ -9,12 +11,16 @@ class AuthService {
   }
 
   static FirebaseAuth get _auth => FirebaseAuth.instance;
+  static GoogleSignIn get _googleSignIn => GoogleSignIn.instance;
 
   bool get isLoggedIn => _auth.currentUser != null;
 
-    Future<void> signUp(String email, String password) async {
+  Future<void> signUp(String email, String password) async {
     try {
-    await  _auth.createUserWithEmailAndPassword(email: email, password: password);
+      await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'email-already-in-use':
@@ -34,18 +40,15 @@ class AuthService {
         default:
           throw e.message ?? 'An unknown error occurred';
       }
-    }catch (e) {
+    } catch (e) {
       rethrow;
-    } 
+    }
   }
 
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     try {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
-    } on FirebaseAuthException  catch (e) {
+    } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'invalid-email':
           throw 'The email address you have entered is not valid. Please check and try again.';
@@ -67,29 +70,55 @@ class AuthService {
         case 'operation-not-allowed':
           throw 'Email/password logins are not enabled. Please contact support or try another login method.';
         default:
-          throw e.message ?? 'An unknown error occurred. Please try again later.';
+          throw e.message ??
+              'An unknown error occurred. Please try again later.';
       }
-
-    }
-    catch (e) {
+    } catch (e) {
       rethrow;
     }
   }
 
- Future<UserCredential> signInWithGoogle() async {
-try {
-  GoogleAuthProvider googleAuthProvider = GoogleAuthProvider();
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      // 1. Trigger the Google Authentication flow
+      final GoogleSignInAccount? googleUser = await _googleSignIn
+          .attemptLightweightAuthentication();
 
-    return await _auth.signInWithProvider(GoogleAuthProvider());
-} catch (e) {
-  rethrow;
-}
-}
+      // If the user closes the modal without signing in, return null
+      if (googleUser == null) {
+        debugPrint('Google Sign-In aborted by user.');
+        return null;
+      }
+
+      // 2. Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      // 3. Create a new Firebase credential using the tokens
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.idToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // 4. Sign in to Firebase with the generated credential
+      final UserCredential userCredential = await _auth.signInWithCredential(
+        credential,
+      );
+      return userCredential;
+    } on FirebaseAuthException catch (e) {
+      // Catch specific Firebase exceptions (e.g., account exists with different credentials)
+      debugPrint('FirebaseAuthException: ${e.code} - ${e.message}');
+      rethrow;
+    } catch (e) {
+      // Catch generic errors (e.g., network issues)
+      debugPrint('Unhandled error during Google Sign-In: $e');
+      rethrow;
+    }
+  }
 
   Future<void> signOut() async {
     try {
+      await _googleSignIn.signOut();
       await _auth.signOut();
-
     } catch (e) {
       rethrow;
     }

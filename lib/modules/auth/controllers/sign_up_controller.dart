@@ -28,8 +28,8 @@ class SignUpController extends GetxController {
   Future<void> socialLogin() async {
     await NetworkCall.networkCall(
       future: () async {
-        // await AuthRepository.instance.signInWithGoogle();
-        await Future.delayed(Duration(seconds: 2));
+        await AuthRepository.instance.signInWithGoogle();
+        // await Future.delayed(Duration(seconds: 2));
       },
       onComplete: (_) {
         AppToaster.showToast(

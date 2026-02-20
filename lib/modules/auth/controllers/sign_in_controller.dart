@@ -24,9 +24,8 @@ class SignInController extends GetxController {
   Future<void> socialLogin() async {
     await NetworkCall.networkCall(
       future: () async {
-        // await AuthRepository.instance.signInWithGoogle();
-        await Future.delayed(Duration(seconds: 2));
-
+        await AuthRepository.instance.signInWithGoogle();
+        // await Future.delayed(Duration(seconds: 2));
       },
       onError: (error, stackTrace) {
         AppToaster.showToast(
@@ -39,8 +38,7 @@ class SignInController extends GetxController {
       onComplete: (_) {
         AppToaster.showToast(
           'Login Successful',
-          subTitle:
-              'You are now logged in to your account',
+          subTitle: 'You are now logged in to your account',
         );
         R.router.goNamed(SubscriptionView.name);
       },
@@ -51,7 +49,10 @@ class SignInController extends GetxController {
     await NetworkCall.networkCall(
       formKey: formKey,
       future: () async {
-        await AuthRepository.instance.signIn(email: emailController.text, password: passwordController.text);
+        await AuthRepository.instance.signIn(
+          email: emailController.text,
+          password: passwordController.text,
+        );
       },
       onError: (error, stackTrace) {
         AppToaster.showToast(
