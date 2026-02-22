@@ -8,14 +8,16 @@ import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView.builder(
     BuildContext context,
     GoRouterState state, {
@@ -90,6 +92,22 @@ class HomeView extends StatelessWidget {
       image: 'assets/images/dummy_image_4.png',
     ),
   ];
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  final ValueNotifier<String> _fullName = ValueNotifier('');
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      String? name = await CacheManager.instance.getData(AppConstants.username);
+      _fullName.value = name ?? 'User';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
@@ -105,11 +123,21 @@ class HomeView extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  'Good Evening, Bella 👋',
-                  style: textTheme.headlineMedium!.copyWith(fontSize: 20.sp),
+                Expanded(
+                  child: ValueListenableBuilder(
+                    valueListenable: _fullName,
+                    builder: (context, value, child) {
+                      return Text(
+                        'Good Evening, $value 👋',
+                        style: textTheme.headlineMedium!.copyWith(
+                          fontSize: 16.sp,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
+                  ),
                 ),
-                Spacer(),
                 SvgPicture.asset(
                   AppAssets.searchIcon,
                   color: colorScheme.onSurface,
@@ -131,13 +159,13 @@ class HomeView extends StatelessWidget {
                   MusicPlayer.name,
                   extra: MusicPlayerModel(
                     musicList: [
-                        MusicModel(
-      audioPath: 'music/snow_daze.wav',
-      source: AudioSource.asset,
-      subTitle: 'Soothing piano under gentle crackle sounds.',
-      name: 'Warm Winter Glow',
-      image: 'assets/images/dummy_image_1.png',
-    ),
+                      MusicModel(
+                        audioPath: 'music/snow_daze.wav',
+                        source: AudioSource.asset,
+                        subTitle: 'Soothing piano under gentle crackle sounds.',
+                        name: 'Warm Winter Glow',
+                        image: 'assets/images/dummy_image_1.png',
+                      ),
                     ],
                     currentIndex: 0,
                   ),
@@ -238,8 +266,8 @@ class HomeView extends StatelessWidget {
               height: 130,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                children: _browseByMood.map((e) {
-                  int index = _browseByMood.indexOf(e);
+                children: HomeView._browseByMood.map((e) {
+                  int index = HomeView._browseByMood.indexOf(e);
                   return Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: GestureDetector(
@@ -248,7 +276,7 @@ class HomeView extends StatelessWidget {
                         context.pushNamed(
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
-                            musicList: _browseByMood,
+                            musicList: HomeView._browseByMood,
                             currentIndex: index,
                           ),
                         );
@@ -290,7 +318,7 @@ class HomeView extends StatelessWidget {
             15.height,
             ListView.builder(
               shrinkWrap: true,
-              itemCount: _recommendations.length,
+              itemCount: HomeView._recommendations.length,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 return GestureDetector(
@@ -299,7 +327,7 @@ class HomeView extends StatelessWidget {
                     context.pushNamed(
                       MusicPlayer.name,
                       extra: MusicPlayerModel(
-                        musicList: _recommendations,
+                        musicList: HomeView._recommendations,
                         currentIndex: index,
                       ),
                     );
@@ -336,7 +364,7 @@ class HomeView extends StatelessWidget {
                             ),
                           ),
                           child: Image.asset(
-                            _recommendations[index].image,
+                            HomeView._recommendations[index].image,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -345,7 +373,7 @@ class HomeView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _recommendations[index].name,
+                              HomeView._recommendations[index].name,
                               style: textTheme.headlineMedium!.copyWith(
                                 fontSize: 12.sp,
                               ),

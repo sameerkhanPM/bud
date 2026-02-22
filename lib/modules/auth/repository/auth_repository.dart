@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/database/database.dart';
+import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
 
@@ -26,6 +28,10 @@ class AuthRepository {
         updatedAt: DateTime.now(),
       );
       await Database.instance.users.doc(user.id).set(user);
+
+      CacheManager.instance.saveData(AppConstants.userId, user.id);
+      CacheManager.instance.saveData(AppConstants.username, user.fullName);
+      CacheManager.instance.saveData(AppConstants.email, user.email);
     } catch (e) {
       rethrow;
     }

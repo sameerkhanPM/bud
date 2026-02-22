@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
 import 'package:key_change_entertainment/core/constants/constants.dart';
+import 'package:key_change_entertainment/core/database/database.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
@@ -66,15 +68,20 @@ class SignInController extends GetxController {
         );
         log(error.toString(), stackTrace: stackTrace);
       },
-      onComplete: (_) {
-        CacheManager.instance.saveData(
+      onComplete: (_) async {
+        await CacheManager.instance.saveData(
+          AppConstants.userId,
+          userCredential!.user!.uid,
+        );
+        final UserModel? user = await Database.instance.getUserById(
+          userCredential!.user!.uid,
+        );
+        await CacheManager.instance.saveData(
           AppConstants.username,
-          userCredential!.user!.displayName ?? 'John Doe',
+          user!.fullName,
         );
-        CacheManager.instance.saveData(
-          AppConstants.email,
-          emailController.text,
-        );
+        await CacheManager.instance.saveData(AppConstants.email, user.email);
+
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
