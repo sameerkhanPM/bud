@@ -10,4 +10,6 @@ class AppConstants {
   static const String email = 'email';
   static const String userId = 'userId';
   static const String isAllowNewsletters = 'isAllowNewsletters';
+  static const String savedEmail = 'savedEmail';
+  static const String savedPassword = 'savedPassword';
 }

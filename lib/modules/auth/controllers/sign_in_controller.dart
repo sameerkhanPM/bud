@@ -21,6 +21,26 @@ class SignInController extends GetxController {
   bool _isRememberMe = false;
   bool get isRememberMe => _isRememberMe;
 
+  @override
+  void onInit() {
+    super.onInit();
+    _loadSavedCredentials();
+  }
+
+  Future<void> _loadSavedCredentials() async {
+    final String? savedEmail =
+        await CacheManager.instance.getData(AppConstants.savedEmail);
+    final String? savedPassword =
+        await CacheManager.instance.getData(AppConstants.savedPassword);
+
+    if (savedEmail != null && savedEmail.isNotEmpty && savedPassword != null && savedPassword.isNotEmpty) {
+      emailController.text = savedEmail;
+      passwordController.text = savedPassword;
+      _isRememberMe = true;
+      update();
+    }
+  }
+
   void toggleIsRemember() {
     _isRememberMe = !isRememberMe;
     update();
@@ -81,6 +101,20 @@ class SignInController extends GetxController {
           user!.fullName,
         );
         await CacheManager.instance.saveData(AppConstants.email, user.email);
+
+        if (_isRememberMe) {
+          await CacheManager.instance.saveData(
+            AppConstants.savedEmail,
+            emailController.text,
+          );
+          await CacheManager.instance.saveData(
+            AppConstants.savedPassword,
+            passwordController.text,
+          );
+        } else {
+          await CacheManager.instance.removeData(AppConstants.savedEmail);
+          await CacheManager.instance.removeData(AppConstants.savedPassword);
+        }
 
         AppToaster.showToast(
           'Login Successful',

@@ -53,6 +53,8 @@ class CacheManager {
     final prefs = await _prefs;
     await prefs.remove(AppConstants.accessToken);
     await prefs.remove(AppConstants.user);
-    prefs.clear(); // if needed
+    await prefs.remove(AppConstants.userId);
+    await prefs.remove(AppConstants.username);
+    await prefs.remove(AppConstants.email);
   }
 }
