@@ -58,7 +58,7 @@ android {
         }
 
         getByName("debug") {
-            // Uses default debug keystore automatically
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
