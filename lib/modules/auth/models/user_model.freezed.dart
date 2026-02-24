@@ -24,6 +24,8 @@ mixin _$UserModel {
   String get id => throw _privateConstructorUsedError;
   String get fullName => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
+  String? get subscriptionPlan => throw _privateConstructorUsedError;
+  DateTime? get subscriptionStartDate => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -46,6 +48,8 @@ abstract class $UserModelCopyWith<$Res> {
     String id,
     String fullName,
     String email,
+    String? subscriptionPlan,
+    DateTime? subscriptionStartDate,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -69,6 +73,8 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
     Object? id = null,
     Object? fullName = null,
     Object? email = null,
+    Object? subscriptionPlan = freezed,
+    Object? subscriptionStartDate = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -86,6 +92,14 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
                 ? _value.email
                 : email // ignore: cast_nullable_to_non_nullable
                       as String,
+            subscriptionPlan: freezed == subscriptionPlan
+                ? _value.subscriptionPlan
+                : subscriptionPlan // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            subscriptionStartDate: freezed == subscriptionStartDate
+                ? _value.subscriptionStartDate
+                : subscriptionStartDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -113,6 +127,8 @@ abstract class _$$UserModelImplCopyWith<$Res>
     String id,
     String fullName,
     String email,
+    String? subscriptionPlan,
+    DateTime? subscriptionStartDate,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -135,6 +151,8 @@ class __$$UserModelImplCopyWithImpl<$Res>
     Object? id = null,
     Object? fullName = null,
     Object? email = null,
+    Object? subscriptionPlan = freezed,
+    Object? subscriptionStartDate = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -152,6 +170,14 @@ class __$$UserModelImplCopyWithImpl<$Res>
             ? _value.email
             : email // ignore: cast_nullable_to_non_nullable
                   as String,
+        subscriptionPlan: freezed == subscriptionPlan
+            ? _value.subscriptionPlan
+            : subscriptionPlan // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        subscriptionStartDate: freezed == subscriptionStartDate
+            ? _value.subscriptionStartDate
+            : subscriptionStartDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -172,6 +198,8 @@ class _$UserModelImpl implements _UserModel {
     required this.id,
     required this.fullName,
     required this.email,
+    this.subscriptionPlan,
+    this.subscriptionStartDate,
     this.createdAt,
     this.updatedAt,
   });
@@ -186,13 +214,17 @@ class _$UserModelImpl implements _UserModel {
   @override
   final String email;
   @override
+  final String? subscriptionPlan;
+  @override
+  final DateTime? subscriptionStartDate;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'UserModel(id: $id, fullName: $fullName, email: $email, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserModel(id: $id, fullName: $fullName, email: $email, subscriptionPlan: $subscriptionPlan, subscriptionStartDate: $subscriptionStartDate, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -204,6 +236,10 @@ class _$UserModelImpl implements _UserModel {
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
             (identical(other.email, email) || other.email == email) &&
+            (identical(other.subscriptionPlan, subscriptionPlan) ||
+                other.subscriptionPlan == subscriptionPlan) &&
+            (identical(other.subscriptionStartDate, subscriptionStartDate) ||
+                other.subscriptionStartDate == subscriptionStartDate) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -212,8 +248,16 @@ class _$UserModelImpl implements _UserModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, fullName, email, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    fullName,
+    email,
+    subscriptionPlan,
+    subscriptionStartDate,
+    createdAt,
+    updatedAt,
+  );
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.
@@ -234,6 +278,8 @@ abstract class _UserModel implements UserModel {
     required final String id,
     required final String fullName,
     required final String email,
+    final String? subscriptionPlan,
+    final DateTime? subscriptionStartDate,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$UserModelImpl;
@@ -247,6 +293,10 @@ abstract class _UserModel implements UserModel {
   String get fullName;
   @override
   String get email;
+  @override
+  String? get subscriptionPlan;
+  @override
+  DateTime? get subscriptionStartDate;
   @override
   DateTime? get createdAt;
   @override

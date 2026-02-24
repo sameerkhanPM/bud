@@ -35,12 +35,6 @@ class HomeView extends StatefulWidget {
       image: 'assets/images/dummy_image_1.png',
     ),
     MusicModel(
-      audioPath: 'music/dummy_1.mp3',
-      source: AudioSource.asset,
-      name: 'Dummy 1',
-      image: 'assets/images/dummy_image_2.png',
-    ),
-    MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
       name: 'Curiosity',
@@ -66,12 +60,6 @@ class HomeView extends StatefulWidget {
       source: AudioSource.asset,
       name: 'Snow Daze',
       image: 'assets/images/dummy_image_1.png',
-    ),
-    MusicModel(
-      audioPath: 'music/dummy_1.mp3',
-      source: AudioSource.asset,
-      name: 'Dummy 1',
-      image: 'assets/images/dummy_image_2.png',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
