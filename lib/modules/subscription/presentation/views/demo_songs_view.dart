@@ -25,11 +25,16 @@ class DemoSongsView extends StatelessWidget {
     super.key,
   });
   static const List<MusicModel> _songs = [
-    
     MusicModel(
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
       name: 'Snow Daze',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: 'music/dummy_1.mp3',
+      source: AudioSource.asset,
+      name: 'Dummy 1',
       image: 'assets/images/dummy_image_2.png',
     ),
     MusicModel(
@@ -48,7 +53,7 @@ class DemoSongsView extends StatelessWidget {
       audioPath: 'music/ladybird.wav',
       source: AudioSource.asset,
       name: 'Ladybird',
-      image: 'assets/images/dummy_image_5.png',
+      image: 'assets/images/dummy_image_4.png',
     ),
   ];
   @override

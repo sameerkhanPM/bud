@@ -31,46 +31,13 @@ class HomeView extends StatefulWidget {
     MusicModel(
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
-      name: 'Forest Raining',
-      image: 'assets/images/dummy_image_1.png',
-    ),
-    MusicModel(
-      audioPath: 'music/snow_daze.wav',
-      source: AudioSource.asset,
-      name: 'Rainy Window',
-      image: 'assets/images/dummy_image_2.png',
-    ),
-    MusicModel(
-      audioPath: 'music/curiosity.wav',
-      source: AudioSource.asset,
-      name: 'Seaside Sunset',
-      image: 'assets/images/dummy_image_3.png',
-    ),
-    MusicModel(
-      audioPath: 'music/austin\'s_revenge.wav',
-      source: AudioSource.asset,
-      name: 'Peaceful Forest',
-      image: 'assets/images/dummy_image_4.png',
-    ),
-    MusicModel(
-      audioPath: 'music/ladybird.wav',
-      source: AudioSource.asset,
-      name: 'Morning Meadow',
-      image: 'assets/images/dummy_image_4.png',
-    ),
-  ];
-
-  static const List<MusicModel> _recommendations = [
-    MusicModel(
-      audioPath: 'music/snow_daze.wav',
-      source: AudioSource.asset,
-      name: 'Chances Of Rain',
-      image: 'assets/images/dummy_image_1.png',
-    ),
-    MusicModel(
-      audioPath: 'music/snow_daze.wav',
-      source: AudioSource.asset,
       name: 'Snow Daze',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: 'music/dummy_1.mp3',
+      source: AudioSource.asset,
+      name: 'Dummy 1',
       image: 'assets/images/dummy_image_2.png',
     ),
     MusicModel(
@@ -82,7 +49,40 @@ class HomeView extends StatefulWidget {
     MusicModel(
       audioPath: 'music/austin\'s_revenge.wav',
       source: AudioSource.asset,
-      name: 'Astro\'s Dream',
+      name: 'Austin\'s Revenge',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/ladybird.wav',
+      source: AudioSource.asset,
+      name: 'Ladybird',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+  ];
+
+  static const List<MusicModel> _recommendations = [
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Snow Daze',
+      image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: 'music/dummy_1.mp3',
+      source: AudioSource.asset,
+      name: 'Dummy 1',
+      image: 'assets/images/dummy_image_2.png',
+    ),
+    MusicModel(
+      audioPath: 'music/curiosity.wav',
+      source: AudioSource.asset,
+      name: 'Curiosity',
+      image: 'assets/images/dummy_image_3.png',
+    ),
+    MusicModel(
+      audioPath: 'music/austin\'s_revenge.wav',
+      source: AudioSource.asset,
+      name: 'Austin\'s Revenge',
       image: 'assets/images/dummy_image_4.png',
     ),
     MusicModel(
