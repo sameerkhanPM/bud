@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/app.dart';
 import 'package:key_change_entertainment/config/routes/router.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
+import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/modals/theme_mode_modal.dart';
@@ -80,13 +82,22 @@ class SignUpController extends GetxController {
 
   @override
   void onInit() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: navigatorKey.currentContext!,
-        builder: (context) {
-          return ThemeModeModal();
-        },
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      String? hasShown = await CacheManager.instance.getData(
+        AppConstants.hasShownThemeDialog,
       );
+      if (hasShown != 'true') {
+        showDialog(
+          context: navigatorKey.currentContext!,
+          builder: (context) {
+            return ThemeModeModal();
+          },
+        );
+        await CacheManager.instance.saveData(
+          AppConstants.hasShownThemeDialog,
+          'true',
+        );
+      }
     });
     super.onInit();
   }

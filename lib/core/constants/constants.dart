@@ -12,4 +12,5 @@ class AppConstants {
   static const String isAllowNewsletters = 'isAllowNewsletters';
   static const String savedEmail = 'savedEmail';
   static const String savedPassword = 'savedPassword';
+  static const String hasShownThemeDialog = 'hasShownThemeDialog';
 }

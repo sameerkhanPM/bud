@@ -59,11 +59,11 @@ class SettingsView extends StatelessWidget {
       'icon': 'assets/icons/change_password_icon.svg',
       'route': ChangePassword.name,
     },
-    {
-      'name': 'Subscription Management',
-      'icon': 'assets/icons/subscription_icon.svg',
-      'route': '',
-    },
+    // {
+    //   'name': 'Subscription Management',
+    //   'icon': 'assets/icons/subscription_icon.svg',
+    //   'route': '',
+    // },
     {
       'name': 'Support Center',
       'icon': 'assets/icons/support_center_icon.svg',
