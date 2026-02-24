@@ -54,6 +54,7 @@ class SignInView extends StatelessWidget {
                           hintText: 'Email Address',
                           validator: InputValidators.email,
                           backgroundColor: colorScheme.surface,
+                          keyboardType: TextInputType.emailAddress,
                           prefix: SvgPicture.asset(
                             AppAssets.emailIcon,
                             color: colorScheme.onSurface,
@@ -65,6 +66,8 @@ class SignInView extends StatelessWidget {
                           hintText: 'Password',
                           validator: InputValidators.password,
                           backgroundColor: colorScheme.surface,
+                          isPasswordField: true,
+                          keyboardType: TextInputType.visiblePassword,
                           prefix: SvgPicture.asset(
                             AppAssets.passwordIcon,
                             color: colorScheme.onSurface,

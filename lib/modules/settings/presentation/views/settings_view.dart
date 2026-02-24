@@ -13,6 +13,7 @@ import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
@@ -217,6 +218,7 @@ class SettingsView extends StatelessWidget {
                       onPressed: () {
                         NetworkCall.networkCall(
                           future: () async {
+                            await CacheManager.instance.clearAllData();
                             await AuthService.instance.signOut();
                           },
                           onError: (error, stackTrace) {

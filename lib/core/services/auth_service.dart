@@ -14,6 +14,12 @@ class AuthService {
   static GoogleSignIn get _googleSignIn => GoogleSignIn.instance;
 
   bool get isLoggedIn => _auth.currentUser != null;
+
+  Future<bool> get isLoggedInAsync async {
+    final user = await _auth.authStateChanges().first;
+    return user != null;
+  }
+
   bool get isGoogleUser {
     final user = _auth.currentUser;
     if (user == null) return false;

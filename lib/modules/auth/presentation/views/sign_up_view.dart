@@ -58,6 +58,7 @@ class SignUpView extends StatelessWidget {
                           hintText: 'Full Name',
                           backgroundColor: colorScheme.surface,
                           validator: InputValidators.isRequired,
+                          keyboardType: TextInputType.name,
                           prefix: SvgPicture.asset(
                             AppAssets.profileIcon,
                             color: colorScheme.onSurface,
@@ -69,6 +70,7 @@ class SignUpView extends StatelessWidget {
                           hintText: 'Email Address',
                           backgroundColor: colorScheme.surface,
                           validator: InputValidators.email,
+                          keyboardType: TextInputType.emailAddress,
                           prefix: SvgPicture.asset(
                             AppAssets.emailIcon,
                             color: colorScheme.onSurface,
@@ -80,6 +82,8 @@ class SignUpView extends StatelessWidget {
                           hintText: 'Password',
                           validator: InputValidators.password,
                           backgroundColor: colorScheme.surface,
+                          isPasswordField: true,
+                          keyboardType: TextInputType.visiblePassword,
                           prefix: SvgPicture.asset(
                             AppAssets.passwordIcon,
                             color: colorScheme.onSurface,
@@ -96,6 +100,8 @@ class SignUpView extends StatelessWidget {
                             );
                           },
                           backgroundColor: colorScheme.surface,
+                          isPasswordField: true,
+                          keyboardType: TextInputType.visiblePassword,
                           prefix: SvgPicture.asset(
                             AppAssets.passwordIcon,
                             color: colorScheme.onSurface,
