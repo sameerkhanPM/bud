@@ -13,4 +13,5 @@ class AppConstants {
   static const String savedEmail = 'savedEmail';
   static const String savedPassword = 'savedPassword';
   static const String hasShownThemeDialog = 'hasShownThemeDialog';
+  static const String photos = 'photos';
 }

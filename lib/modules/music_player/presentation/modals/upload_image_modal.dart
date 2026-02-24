@@ -7,7 +7,15 @@ import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart
 
 class UploadImageModal extends StatelessWidget {
   final String? title;
-  const UploadImageModal({super.key, this.title});
+  final VoidCallback? onCameraTap;
+  final VoidCallback? onGalleryTap;
+
+  const UploadImageModal({
+    super.key,
+    this.title,
+    this.onCameraTap,
+    this.onGalleryTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,13 +36,19 @@ class UploadImageModal extends StatelessWidget {
           actionButton(
             title: 'Take a Photo',
             icon: AppAssets.cameraIcon,
-            onTap: () {},
+            onTap: () {
+              Navigator.pop(context);
+              if (onCameraTap != null) onCameraTap!();
+            },
           ),
           10.height,
           actionButton(
             title: 'Choose from Gallery',
             icon: AppAssets.photoOutlined,
-            onTap: () {},
+            onTap: () {
+              Navigator.pop(context);
+              if (onGalleryTap != null) onGalleryTap!();
+            },
           ),
           20.height,
         ],

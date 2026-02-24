@@ -5,12 +5,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
   final int initialIndex;
-  final int totalImages;
+  final List<String> photos;
 
   const FullScreenImageViewer({
     super.key,
     required this.initialIndex,
-    required this.totalImages,
+    required this.photos,
   });
 
   @override
@@ -45,10 +45,6 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
     return _transformationControllers[index]!;
   }
 
-  String _getImagePath(int index) {
-    return 'assets/images/photo_${index + 1}.png';
-  }
-
   @override
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
@@ -60,19 +56,24 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
           // PageView for swiping between images
           PageView.builder(
             controller: _pageController,
-            itemCount: widget.totalImages,
+            itemCount: widget.photos.length,
             onPageChanged: (index) {
               setState(() {
                 _currentIndex = index;
               });
             },
             itemBuilder: (context, index) {
+              String photoPath = widget.photos[index];
+              bool isAsset = photoPath.startsWith('assets/');
+
               return InteractiveViewer(
                 transformationController: _getTransformationController(index),
                 minScale: 0.5,
                 maxScale: 5.0,
                 child: Center(
-                  child: Image.asset(_getImagePath(index), fit: BoxFit.contain),
+                  child: isAsset
+                      ? Image.asset(photoPath, fit: BoxFit.contain)
+                      : Image.file(File(photoPath), fit: BoxFit.contain),
                 ),
               );
             },
@@ -112,7 +113,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${_currentIndex + 1} / ${widget.totalImages}',
+                      '${_currentIndex + 1} / ${widget.photos.length}',
                       style: textTheme.labelMedium!.copyWith(
                         color: Colors.white,
                         fontSize: 12.sp,
