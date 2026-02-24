@@ -14,6 +14,31 @@ class AuthService {
   static GoogleSignIn get _googleSignIn => GoogleSignIn.instance;
 
   bool get isLoggedIn => _auth.currentUser != null;
+  bool get isGoogleUser {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    for (final providerProfile in user.providerData) {
+      if (providerProfile.providerId == 'google.com') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<void> changePassword(String oldPassword, String newPassword) async {
+    final user = _auth.currentUser;
+    if (user == null) throw 'User not logged in';
+
+    // Re-authenticate user
+    final cred = EmailAuthProvider.credential(
+      email: user.email!,
+      password: oldPassword,
+    );
+    await user.reauthenticateWithCredential(cred);
+
+    // Update password
+    await user.updatePassword(newPassword);
+  }
 
   Future<void> signUp(String email, String password) async {
     try {

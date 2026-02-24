@@ -85,6 +85,13 @@ class SettingsView extends StatelessWidget {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     TextTheme textTheme = Theme.of(context).textTheme;
     bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
+    final filteredItems = _settingItems.where((item) {
+      if (item['name'] == 'Change Password' &&
+          AuthService.instance.isGoogleUser) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -137,7 +144,7 @@ class SettingsView extends StatelessWidget {
                       separatorBuilder: (_, _) => Divider(
                         color: colorScheme.onSurface.withValues(alpha: 0.1),
                       ),
-                      itemCount: _settingItems.length,
+                      itemCount: filteredItems.length,
                       itemBuilder: (context, index) {
                         return AnimationConfiguration.staggeredList(
                           position: index,
@@ -149,7 +156,7 @@ class SettingsView extends StatelessWidget {
                                 onTap: () {
                                   HapticFeedback.lightImpact();
                                   context.goNamed(
-                                    _settingItems[index]['route']!,
+                                    filteredItems[index]['route']!,
                                   );
                                 },
                                 child: Container(
@@ -167,12 +174,12 @@ class SettingsView extends StatelessWidget {
                                             MainAxisAlignment.center,
                                         children: [
                                           SvgPicture.asset(
-                                            _settingItems[index]['icon']!,
+                                            filteredItems[index]['icon']!,
                                             color: colorScheme.onSurface,
                                           ),
                                           12.width,
                                           Text(
-                                            _settingItems[index]['name']!,
+                                            filteredItems[index]['name']!,
                                             style: textTheme.headlineMedium!
                                                 .copyWith(
                                                   fontSize: 12.sp,

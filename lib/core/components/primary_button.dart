@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 
 class PrimaryButton extends StatefulWidget {
   final String labelText;
@@ -15,6 +16,7 @@ class PrimaryButton extends StatefulWidget {
   final double? borderRadius;
   final bool isExpanded;
   final bool isDisabled;
+  final bool isLoading;
   final Function? onDisabledTap;
   final IconAlignment? iconAlignment;
   final bool hapticFeedback;
@@ -33,6 +35,7 @@ class PrimaryButton extends StatefulWidget {
     this.fixedSize,
     this.borderRadius,
     this.isDisabled = false,
+    this.isLoading = false,
     this.onDisabledTap,
     this.iconAlignment,
     this.hapticFeedback = true,
@@ -156,20 +159,49 @@ class PrimaryButtonState extends State<PrimaryButton>
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
                   onTap: null, // tap is handled by GestureDetector already
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.icon != null) ...[
-                          widget.icon!,
-                          const SizedBox(width: 6),
-                        ],
-                        child, // same text widget as before
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child:
+                          widget.isLoading
+                              ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    height: 15,
+                                    width: 15,
+                                    child: CircularProgressIndicator(
+                                      color:
+                                          widget.labelColor ??
+                                          colorScheme.onPrimary,
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                  10.width,
+                                  Text(
+                                    'Please wait...',
+                                    style: textTheme.labelMedium!.copyWith(
+                                      color:
+                                          widget.labelColor ??
+                                          colorScheme.onPrimary,
+                                      fontSize: widget.fontSize ?? 12.sp,
+                                      fontWeight:
+                                          widget.fontWeight ?? FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              )
+                              : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (widget.icon != null) ...[
+                                    widget.icon!,
+                                    const SizedBox(width: 6),
+                                  ],
+                                  child, // same text widget as before
+                                ],
+                              ),
                     ),
-                  ),
                 ),
               ),
              
