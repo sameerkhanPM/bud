@@ -32,7 +32,7 @@ class SubscriptionView extends StatelessWidget {
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    return GetBuilder(
+    return GetBuilder<SubscriptionController>(
       init: SubscriptionController(),
       builder: (controller) {
         return Scaffold(

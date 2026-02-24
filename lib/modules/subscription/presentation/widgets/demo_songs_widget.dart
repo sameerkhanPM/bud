@@ -14,7 +14,7 @@ class DemoSongsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-      TextTheme textTheme = Theme.of(context).textTheme;
+    TextTheme textTheme = Theme.of(context).textTheme;
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
     return GestureDetector(
@@ -28,14 +28,12 @@ class DemoSongsWidget extends StatelessWidget {
           shape: SmoothRectangleBorder(
             borderRadius: BorderRadius.circular(15),
             smoothness: 1,
-            side: BorderSide(
-                    color: colorScheme.primary,
-                  ),
+            side: BorderSide(color: colorScheme.primary),
           ),
           color: isDarkMode
               ? colorScheme.onSurface.withValues(alpha: 0.09)
               : colorScheme.surface,
-              
+
           shadows: isDarkMode
               ? null
               : [
@@ -50,19 +48,25 @@ class DemoSongsWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Text('Want to know what we have for you?', style: textTheme.headlineSmall),
+            Text(
+              'Want to know what we have for you?',
+              style: textTheme.headlineSmall,
+            ),
             5.height,
-            Text('Here are some of the songs that you can enjoy', style: textTheme.labelMedium),
+            Text(
+              'Here are some of the songs that you can enjoy',
+              style: textTheme.labelMedium,
+            ),
             15.height,
             PrimaryButton(
               labelText: 'View Demo Songs ->',
               borderRadius: 10,
-              onPressed: ()  {
+              onPressed: () {
                 context.goNamed(DemoSongsView.name);
               },
               isExpanded: true,
             ),
-           ],
+          ],
         ),
       ),
     );

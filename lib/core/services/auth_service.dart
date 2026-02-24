@@ -133,10 +133,8 @@ class AuthService {
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      _googleSignIn.initialize(
-        serverClientId:
-            '724396708536-mcic2tn3kke4ecid8l4kkg3nhchojrlf.apps.googleusercontent.com',
-      );
+      // Must await initialize before calling other methods.
+      await _googleSignIn.initialize();
 
       // 1. Trigger the Google Authentication flow
       final GoogleSignInAccount? googleUser =
@@ -152,10 +150,13 @@ class AuthService {
 
       // 2. Obtain the auth details from the request
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      final authHeaders = await googleUser.authorizationClient
+          .authorizationForScopes(['email', 'profile']);
+      final String? accessToken = authHeaders?.accessToken;
 
       // 3. Create a new Firebase credential using the tokens
       final OAuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.idToken,
+        accessToken: accessToken,
         idToken: googleAuth.idToken,
       );
 
