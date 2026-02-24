@@ -11,6 +11,7 @@ import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
+import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 class SignInController extends GetxController {
@@ -28,12 +29,17 @@ class SignInController extends GetxController {
   }
 
   Future<void> _loadSavedCredentials() async {
-    final String? savedEmail =
-        await CacheManager.instance.getData(AppConstants.savedEmail);
-    final String? savedPassword =
-        await CacheManager.instance.getData(AppConstants.savedPassword);
+    final String? savedEmail = await CacheManager.instance.getData(
+      AppConstants.savedEmail,
+    );
+    final String? savedPassword = await CacheManager.instance.getData(
+      AppConstants.savedPassword,
+    );
 
-    if (savedEmail != null && savedEmail.isNotEmpty && savedPassword != null && savedPassword.isNotEmpty) {
+    if (savedEmail != null &&
+        savedEmail.isNotEmpty &&
+        savedPassword != null &&
+        savedPassword.isNotEmpty) {
       emailController.text = savedEmail;
       passwordController.text = savedPassword;
       _isRememberMe = true;
@@ -47,10 +53,10 @@ class SignInController extends GetxController {
   }
 
   Future<void> socialLogin() async {
+    UserCredential? userCredential;
     await NetworkCall.networkCall(
       future: () async {
-        await AuthRepository.instance.signInWithGoogle();
-        // await Future.delayed(Duration(seconds: 2));
+        userCredential = await AuthRepository.instance.signInWithGoogle();
       },
       onError: (error, stackTrace) {
         AppToaster.showToast(
@@ -60,11 +66,22 @@ class SignInController extends GetxController {
         );
         log(error.toString(), stackTrace: stackTrace);
       },
-      onComplete: (_) {
+      onComplete: (_) async {
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'You are now logged in to your account',
         );
+        if (userCredential?.user != null) {
+          final user = await Database.instance.getUserById(
+            userCredential!.user!.uid,
+          );
+          if (user != null &&
+              user.subscriptionPlan != null &&
+              user.subscriptionPlan!.isNotEmpty) {
+            R.router.goNamed(HomeView.name);
+            return;
+          }
+        }
         R.router.goNamed(SubscriptionView.name);
       },
     );
@@ -120,7 +137,13 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
         );
-        R.router.goNamed(SubscriptionView.name);
+        if (user != null &&
+            user.subscriptionPlan != null &&
+            user.subscriptionPlan!.isNotEmpty) {
+          R.router.goNamed(HomeView.name);
+        } else {
+          R.router.goNamed(SubscriptionView.name);
+        }
       },
     );
   }

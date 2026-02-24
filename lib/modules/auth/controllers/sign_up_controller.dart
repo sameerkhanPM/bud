@@ -10,6 +10,9 @@ import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/modals/theme_mode_modal.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:key_change_entertainment/core/database/database.dart';
+import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 class SignUpController extends GetxController {
@@ -28,16 +31,27 @@ class SignUpController extends GetxController {
   }
 
   Future<void> socialLogin() async {
+    UserCredential? userCredential;
     await NetworkCall.networkCall(
       future: () async {
-        await AuthRepository.instance.signInWithGoogle();
-        // await Future.delayed(Duration(seconds: 2));
+        userCredential = await AuthRepository.instance.signInWithGoogle();
       },
-      onComplete: (_) {
+      onComplete: (_) async {
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'You are now logged in to your account',
         );
+        if (userCredential?.user != null) {
+          final user = await Database.instance.getUserById(
+            userCredential!.user!.uid,
+          );
+          if (user != null &&
+              user.subscriptionPlan != null &&
+              user.subscriptionPlan!.isNotEmpty) {
+            R.router.goNamed(HomeView.name);
+            return;
+          }
+        }
         R.router.goNamed(SubscriptionView.name);
       },
       onError: (error, stackTrace) {
