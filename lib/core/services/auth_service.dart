@@ -46,6 +46,23 @@ class AuthService {
     await user.updatePassword(newPassword);
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'invalid-email':
+          throw 'The email address is not valid.';
+        case 'user-not-found':
+          throw 'No user found with this email address.';
+        default:
+          throw e.message ?? 'An unknown error occurred';
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<void> signUp(String email, String password) async {
     try {
       await _auth.createUserWithEmailAndPassword(

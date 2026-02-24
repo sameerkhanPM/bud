@@ -124,4 +124,37 @@ class SignInController extends GetxController {
       },
     );
   }
+
+  Future<void> forgotPassword() async {
+    final email = emailController.text.trim();
+    if (email.isEmpty) {
+      AppToaster.showToast(
+        'Email Required',
+        subTitle: 'Please enter your email address to reset your password.',
+        type: ToastificationType.warning,
+      );
+      return;
+    }
+
+    await NetworkCall.networkCall(
+      future: () async {
+        await AuthRepository.instance.sendPasswordResetEmail(email);
+      },
+      onError: (error, stackTrace) {
+        AppToaster.showToast(
+          'Error',
+          subTitle: error.toString(),
+          type: ToastificationType.error,
+        );
+        log(error.toString(), stackTrace: stackTrace);
+      },
+      onComplete: (_) {
+        AppToaster.showToast(
+          'Reset Link Sent',
+          subTitle: 'Password reset link has been sent to $email.',
+          type: ToastificationType.success,
+        );
+      },
+    );
+  }
 }

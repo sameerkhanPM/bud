@@ -91,11 +91,14 @@ class SignInView extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            Text(
-                              'Forgot Password?',
-                              style: textTheme.labelMedium!.copyWith(
-                                fontWeight: FontWeight.bold,
-                                decoration: TextDecoration.underline,
+                            GestureDetector(
+                              onTap: controller.forgotPassword,
+                              child: Text(
+                                'Forgot Password?',
+                                style: textTheme.labelMedium!.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
                               ),
                             ),
                           ],

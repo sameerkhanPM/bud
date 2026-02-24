@@ -13,6 +13,14 @@ class AuthRepository {
     return _instance!;
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await AuthService.instance.sendPasswordResetEmail(email);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<void> signUp({
     required String email,
     required String password,
