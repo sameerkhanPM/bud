@@ -2,9 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:key_change_entertainment/config/routes/router.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
 import 'package:key_change_entertainment/core/services/iap_service.dart';
 
@@ -25,10 +28,12 @@ class SubscriptionController extends GetxController {
 
   Future<void> _initIAP() async {
     IAPService.instance.onPurchaseSuccess = (details) {
-      _startSubscriptionOnDB(onComplete: () {
-        successCallback?.call();
-        update();
-      });
+      _startSubscriptionOnDB(
+        onComplete: () {
+          successCallback?.call();
+          update();
+        },
+      );
     };
 
     // Load products
@@ -60,8 +65,9 @@ class SubscriptionController extends GetxController {
         break;
     }
 
-    final product = IAPService.instance.products
-        .firstWhereOrNull((element) => element.id == id);
+    final product = IAPService.instance.products.firstWhereOrNull(
+      (element) => element.id == id,
+    );
     return product?.price ?? _getFallbackPrice(type);
   }
 
@@ -89,10 +95,16 @@ class SubscriptionController extends GetxController {
         productId = IAPService.platinumPlanId;
         break;
     }
-    await IAPService.instance.buyProduct(productId);
+    // await IAPService.instance.buyProduct(productId);
+    if (AppConstants.testBuild) {
+      R.router.goNamed(HomeView.name);
+      return;
+    }
   }
 
-  Future<void> _startSubscriptionOnDB({required VoidCallback onComplete}) async {
+  Future<void> _startSubscriptionOnDB({
+    required VoidCallback onComplete,
+  }) async {
     await NetworkCall.networkCall(
       future: () async {
         final userId = FirebaseAuth.instance.currentUser?.uid;

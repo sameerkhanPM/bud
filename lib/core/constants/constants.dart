@@ -15,4 +15,5 @@ class AppConstants {
   static const String hasShownThemeDialog = 'hasShownThemeDialog';
   static const String photos = 'photos';
   static const String playlists = 'playlists';
+  static const bool testBuild = true;
 }
