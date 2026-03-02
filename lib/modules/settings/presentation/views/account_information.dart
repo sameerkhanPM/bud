@@ -8,6 +8,12 @@ import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
+import 'package:key_change_entertainment/core/database/database.dart';
+import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
+import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:intl/intl.dart';
+import 'package:key_change_entertainment/core/components/primary_button.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AccountInformation extends StatefulWidget {
   const AccountInformation.builder(
@@ -26,22 +32,67 @@ class AccountInformation extends StatefulWidget {
 class _AccountInformationState extends State<AccountInformation> {
   CacheManager get cacheManager => CacheManager.instance;
 
+  UserModel? user;
+  bool isLoading = true;
+  bool isSaving = false;
+
   final TextEditingController fullNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  bool isNameChanged = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      String? fullName = await cacheManager.getData(AppConstants.username);
-      String? email = await cacheManager.getData(AppConstants.email);
+    fullNameController.addListener(_onNameChanged);
+    _loadUserData();
+  }
 
-      fullNameController.text = fullName ?? 'John Doe';
-      emailController.text = email ?? 'john.doe@example.com';
-    });
+  void _onNameChanged() {
+    if (user != null) {
+      final changed = fullNameController.text.trim() != user!.fullName;
+      if (changed != isNameChanged) {
+        setState(() => isNameChanged = changed);
+      }
+    }
+  }
+
+  Future<void> _loadUserData() async {
+    String? userId = await cacheManager.getData(AppConstants.userId);
+    if (userId != null) {
+      user = await Database.instance.getUserById(userId);
+      if (user != null) {
+        fullNameController.text = user!.fullName;
+        emailController.text = user!.email;
+      }
+    }
+    setState(() => isLoading = false);
+  }
+
+  Future<void> _saveChanges() async {
+    if (user == null) return;
+    
+    setState(() => isSaving = true);
+    try {
+      final updatedUser = user!.copyWith(
+        fullName: fullNameController.text.trim(),
+        updatedAt: DateTime.now(),
+      );
+      
+      await Database.instance.updateUser(updatedUser);
+      await cacheManager.saveData(AppConstants.username, updatedUser.fullName);
+      
+      setState(() => user = updatedUser);
+      AppToaster.showToast('Success', subTitle: 'Profile updated successfully');
+    } catch (e) {
+      AppToaster.showToast('Error', subTitle: 'Failed to update profile', type: ToastificationType.error);
+    } finally {
+      setState(() => isSaving = false);
+    }
   }
 
   @override
   void dispose() {
+    fullNameController.removeListener(_onNameChanged);
     fullNameController.dispose();
     emailController.dispose();
     super.dispose();
@@ -58,44 +109,54 @@ class _AccountInformationState extends State<AccountInformation> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            LabeledWidget(
-              label: 'Full name',
-              child: SecondaryTextField(
-                controller: fullNameController,
-                suffix: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: SvgPicture.asset(
-                    AppAssets.editIcon,
-                    color: colorScheme.onSurface,
+            if (isLoading)
+              const Center(child: CircularProgressIndicator())
+            else ...[
+              LabeledWidget(
+                label: 'Full name',
+                child: SecondaryTextField(
+                  controller: fullNameController,
+                  maxLength: 30,
+                  suffix: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SvgPicture.asset(
+                      AppAssets.editIcon,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
-            ),
-            12.height,
-            LabeledWidget(
-              label: 'Email',
-              child: SecondaryTextField(
-                controller: emailController,
-                enable: false,
+              12.height,
+              LabeledWidget(
+                label: 'Email',
+                child: SecondaryTextField(
+                  controller: emailController,
+                  enable: false,
+                ),
               ),
-            ),
-            12.height,
-            LabeledWidget(
-              label: 'Subscription Plan',
-              child: SecondaryTextField(
-                controller: TextEditingController(text: 'Premium (Monthly)'),
-                enable: false,
-                suffixText: 'Manage Plan',
+              12.height,
+              LabeledWidget(
+                label: 'Member Since',
+                child: SecondaryTextField(
+                  controller: TextEditingController(
+                    text: user?.createdAt != null
+                        ? 'Joined on ${DateFormat('MMM yyyy').format(user!.createdAt!)}'
+                        : 'N/A',
+                  ),
+                  enable: false,
+                ),
               ),
-            ),
-            12.height,
-            LabeledWidget(
-              label: 'Member Since',
-              child: SecondaryTextField(
-                controller: TextEditingController(text: 'Joined on Oct 2025'),
-                enable: false,
-              ),
-            ),
+              if (isNameChanged) ...[
+                30.height,
+                PrimaryButton(
+                  labelText: 'Save Changes',
+                  onPressed: _saveChanges,
+                  isLoading: isSaving,
+                  isExpanded: true,
+                  fontSize: 14.sp,
+                ),
+              ],
+            ],
           ],
         ),
       ),

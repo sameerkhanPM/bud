@@ -37,4 +37,8 @@ class Database {
       rethrow;
     }
   }
+
+  Future<void> updateUser(UserModel user) async {
+    await users.doc(user.id).update(user.toJson());
+  }
 }
