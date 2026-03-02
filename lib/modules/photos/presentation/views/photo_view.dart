@@ -45,7 +45,9 @@ class PhotoView extends StatelessWidget {
                   children: [
                     Text(
                       'My Pet Gallery',
-                      style: textTheme.headlineMedium!.copyWith(fontSize: 20.sp),
+                      style: textTheme.headlineMedium!.copyWith(
+                        fontSize: 20.sp,
+                      ),
                     ),
                     Spacer(),
                     SvgPicture.asset(
@@ -63,8 +65,10 @@ class PhotoView extends StatelessWidget {
                     AppUtils.showAppBottomSheet(
                       context: context,
                       child: UploadImageModal(
-                        onCameraTap: () => controller.pickImage(ImageSource.camera),
-                        onGalleryTap: () => controller.pickImage(ImageSource.gallery),
+                        onCameraTap: () =>
+                            controller.pickImage(ImageSource.camera),
+                        onGalleryTap: () =>
+                            controller.pickImage(ImageSource.gallery),
                       ),
                     );
                   },
@@ -79,10 +83,12 @@ class PhotoView extends StatelessWidget {
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                     physics: const NeverScrollableScrollPhysics(),
-                    children: List.generate(controller.photos.length, (int index) {
+                    children: List.generate(controller.photos.length, (
+                      int index,
+                    ) {
                       String photoPath = controller.photos[index];
                       bool isAsset = photoPath.startsWith('assets/');
-                      
+
                       return AnimationConfiguration.staggeredGrid(
                         position: index,
                         duration: const Duration(milliseconds: 375),
@@ -135,7 +141,7 @@ class PhotoView extends StatelessWidget {
             ),
           ),
         );
-      }
+      },
     );
   }
 }

@@ -11,7 +11,6 @@ import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/helper/input_validators.dart';
 import 'package:key_change_entertainment/modules/auth/controllers/sign_up_controller.dart';
-import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 
 class SignUpView extends StatelessWidget {

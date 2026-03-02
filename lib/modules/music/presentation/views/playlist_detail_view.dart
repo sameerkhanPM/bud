@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
@@ -14,10 +13,7 @@ import 'package:key_change_entertainment/core/utils/toastification.dart';
 class PlaylistDetailView extends StatelessWidget {
   final int playlistIndex;
 
-  const PlaylistDetailView({
-    super.key,
-    required this.playlistIndex,
-  });
+  const PlaylistDetailView({super.key, required this.playlistIndex});
 
   static const String name = 'playlist-detail';
   static const String path = 'playlist-detail/:index';
@@ -30,12 +26,15 @@ class PlaylistDetailView extends StatelessWidget {
     return GetBuilder<MusicController>(
       builder: (controller) {
         if (playlistIndex >= controller.playlists.length) {
-          return const Scaffold(body: Center(child: Text('Playlist not found')));
+          return const Scaffold(
+            body: Center(child: Text('Playlist not found')),
+          );
         }
 
         final playlist = controller.playlists[playlistIndex];
         final String title = playlist['title'];
-        final List<MusicModel> playlistSongs = playlist['songs'] as List<MusicModel>;
+        final List<MusicModel> playlistSongs =
+            playlist['songs'] as List<MusicModel>;
 
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -44,11 +43,16 @@ class PlaylistDetailView extends StatelessWidget {
             elevation: 0,
             leading: IconButton(
               onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new, color: colorScheme.onSurface),
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: colorScheme.onSurface,
+              ),
             ),
             title: Text(
               title,
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           body: BgWidget(
@@ -74,11 +78,19 @@ class PlaylistDetailView extends StatelessWidget {
                           ),
                           title: Text(
                             song.name,
-                            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           trailing: IconButton(
-                            icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                            onPressed: () => controller.removeSongFromPlaylist(playlistIndex, index),
+                            icon: const Icon(
+                              Icons.remove_circle_outline,
+                              color: Colors.red,
+                            ),
+                            onPressed: () => controller.removeSongFromPlaylist(
+                              playlistIndex,
+                              index,
+                            ),
                           ),
                           onTap: () {
                             HapticFeedback.lightImpact();
@@ -104,11 +116,16 @@ class PlaylistDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildAddMusicSection(BuildContext context, MusicController controller, int pIndex) {
+  Widget _buildAddMusicSection(
+    BuildContext context,
+    MusicController controller,
+    int pIndex,
+  ) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     TextTheme textTheme = Theme.of(context).textTheme;
 
-    final List<MusicModel> playlistSongs = controller.playlists[pIndex]['songs'] as List<MusicModel>;
+    final List<MusicModel> playlistSongs =
+        controller.playlists[pIndex]['songs'] as List<MusicModel>;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -138,14 +155,19 @@ class PlaylistDetailView extends StatelessWidget {
               itemCount: controller.availableSongs.length,
               itemBuilder: (context, index) {
                 final song = controller.availableSongs[index];
-                final isAdded =
-                    playlistSongs.any((s) => s.audioPath == song.audioPath);
+                final isAdded = playlistSongs.any(
+                  (s) => s.audioPath == song.audioPath,
+                );
                 return GestureDetector(
                   onTap: () {
                     if (!isAdded) {
                       controller.addSongToPlaylist(pIndex, song);
                     } else {
-                      AppToaster.showToast('Notice', subTitle: 'Already in playlist', type: ToastificationType.info);
+                      AppToaster.showToast(
+                        'Notice',
+                        subTitle: 'Already in playlist',
+                        type: ToastificationType.info,
+                      );
                     }
                   },
                   child: Container(
@@ -165,9 +187,13 @@ class PlaylistDetailView extends StatelessWidget {
                               ),
                               Positioned.fill(
                                 child: Container(
-                                  color: isAdded ? Colors.black45 : Colors.black26,
+                                  color: isAdded
+                                      ? Colors.black45
+                                      : Colors.black26,
                                   child: Icon(
-                                    isAdded ? Icons.check_circle_rounded : Icons.add,
+                                    isAdded
+                                        ? Icons.check_circle_rounded
+                                        : Icons.add,
                                     color: Colors.white,
                                   ),
                                 ),
@@ -178,7 +204,9 @@ class PlaylistDetailView extends StatelessWidget {
                         8.height,
                         Text(
                           song.name,
-                          style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
+                          style: textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
@@ -55,7 +54,9 @@ class MusicController extends GetxController {
         for (var p in decoded) {
           final title = p['title'] as String;
           final songsList = p['songs'] as List<dynamic>;
-          final songs = songsList.map((s) => MusicModel.fromJson(s as Map<String, dynamic>)).toList();
+          final songs = songsList
+              .map((s) => MusicModel.fromJson(s as Map<String, dynamic>))
+              .toList();
           playlists.add({'title': title, 'songs': songs});
         }
       } catch (e) {
@@ -69,38 +70,48 @@ class MusicController extends GetxController {
 
   void _populateDefaultPlaylists() {
     playlists.addAll([
-      {
-        'title': 'Favorites',
-        'songs': <MusicModel>[],
-      },
+      {'title': 'Favorites', 'songs': <MusicModel>[]},
     ]);
     _savePlaylists();
   }
 
   Future<void> _savePlaylists() async {
-    final encoded = jsonEncode(playlists.map((p) => {
-      'title': p['title'],
-      'songs': (p['songs'] as List<MusicModel>).map((s) => s.toJson()).toList(),
-    }).toList());
+    final encoded = jsonEncode(
+      playlists
+          .map(
+            (p) => {
+              'title': p['title'],
+              'songs': (p['songs'] as List<MusicModel>)
+                  .map((s) => s.toJson())
+                  .toList(),
+            },
+          )
+          .toList(),
+    );
     await CacheManager.instance.saveData(AppConstants.playlists, encoded);
     update();
   }
 
   void createNewPlaylist(String title) {
     if (title.trim().isEmpty) return;
-    playlists.add({
-      'title': title.trim(),
-      'songs': <MusicModel>[],
-    });
+    playlists.add({'title': title.trim(), 'songs': <MusicModel>[]});
     _savePlaylists();
-    AppToaster.showToast('Created', subTitle: 'Playlist $title created.', type: ToastificationType.success);
+    AppToaster.showToast(
+      'Created',
+      subTitle: 'Playlist $title created.',
+      type: ToastificationType.success,
+    );
   }
 
   void deletePlaylist(int index) {
     String title = playlists[index]['title'];
     playlists.removeAt(index);
     _savePlaylists();
-    AppToaster.showToast('Deleted', subTitle: 'Playlist $title deleted.', type: ToastificationType.success);
+    AppToaster.showToast(
+      'Deleted',
+      subTitle: 'Playlist $title deleted.',
+      type: ToastificationType.success,
+    );
   }
 
   void addSongToPlaylist(int playlistIndex, MusicModel song) {
@@ -108,9 +119,17 @@ class MusicController extends GetxController {
     if (!songs.any((s) => s.audioPath == song.audioPath)) {
       songs.add(song);
       _savePlaylists();
-      AppToaster.showToast('Added', subTitle: '${song.name} added.', type: ToastificationType.success);
+      AppToaster.showToast(
+        'Added',
+        subTitle: '${song.name} added.',
+        type: ToastificationType.success,
+      );
     } else {
-      AppToaster.showToast('Exists', subTitle: 'Song already in playlist.', type: ToastificationType.warning);
+      AppToaster.showToast(
+        'Exists',
+        subTitle: 'Song already in playlist.',
+        type: ToastificationType.warning,
+      );
     }
   }
 
@@ -118,6 +137,10 @@ class MusicController extends GetxController {
     final songs = playlists[playlistIndex]['songs'] as List<MusicModel>;
     songs.removeAt(songIndex);
     _savePlaylists();
-    AppToaster.showToast('Removed', subTitle: 'Song removed.', type: ToastificationType.success);
+    AppToaster.showToast(
+      'Removed',
+      subTitle: 'Song removed.',
+      type: ToastificationType.success,
+    );
   }
 }

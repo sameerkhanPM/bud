@@ -10,7 +10,6 @@ import 'package:key_change_entertainment/core/components/smooth_corner/smooth_re
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
-import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/music/controllers/music_controller.dart';
@@ -63,7 +62,10 @@ class MusicView extends StatelessWidget {
                             Navigator.pop(context);
                             context.pushNamed(
                               PlaylistDetailView.name,
-                              pathParameters: {'index': (controller.playlists.length - 1).toString()},
+                              pathParameters: {
+                                'index': (controller.playlists.length - 1)
+                                    .toString(),
+                              },
                             );
                           }
                         },
@@ -124,13 +126,13 @@ class MusicView extends StatelessWidget {
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
                             musicList: [
-                                MusicModel(
-                                  audioPath: 'music/snow_daze.wav',
-                                  source: AudioSource.asset,
-                                  name: 'Snow Daze',
-                                  subTitle: 'Lofi Girl',
-                                  image: 'assets/images/sunset_image.png',
-                                ),
+                              MusicModel(
+                                audioPath: 'music/snow_daze.wav',
+                                source: AudioSource.asset,
+                                name: 'Snow Daze',
+                                subTitle: 'Lofi Girl',
+                                image: 'assets/images/sunset_image.png',
+                              ),
                             ],
                             currentIndex: 0,
                           ),

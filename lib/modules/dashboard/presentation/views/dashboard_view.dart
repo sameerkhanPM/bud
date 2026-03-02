@@ -62,36 +62,39 @@ class DashboardView extends StatelessWidget {
                     ),
                   )
                 else
-                  Builder(builder: (context) {
-                    int branchIndex = i > 2 ? i - 1 : i;
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        navigationShell.goBranch(branchIndex);
-                      },
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedContainer(
-                            duration: Duration(milliseconds: 250),
-                            decoration: BoxDecoration(
-                              color: branchIndex == navigationShell.currentIndex
-                                  ? colorScheme.onSurface
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
+                  Builder(
+                    builder: (context) {
+                      int branchIndex = i > 2 ? i - 1 : i;
+                      return GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          navigationShell.goBranch(branchIndex);
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedContainer(
+                              duration: Duration(milliseconds: 250),
+                              decoration: BoxDecoration(
+                                color:
+                                    branchIndex == navigationShell.currentIndex
+                                    ? colorScheme.onSurface
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              height: 3,
+                              width: 25,
                             ),
-                            height: 3,
-                            width: 25,
-                          ),
-                          20.height,
-                          SvgPicture.asset(
-                            'assets/icons/${_pageIcons[branchIndex]}_${branchIndex == navigationShell.currentIndex ? 'filled' : 'outlined'}.svg',
-                            color: colorScheme.onSurface,
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                            20.height,
+                            SvgPicture.asset(
+                              'assets/icons/${_pageIcons[branchIndex]}_${branchIndex == navigationShell.currentIndex ? 'filled' : 'outlined'}.svg',
+                              color: colorScheme.onSurface,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
             ],
           ),
         ),

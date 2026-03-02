@@ -94,7 +94,8 @@ class SignInView extends StatelessWidget {
                               ],
                             ),
                             GestureDetector(
-                              onTap: () => context.pushNamed(ForgotPasswordView.name),
+                              onTap: () =>
+                                  context.pushNamed(ForgotPasswordView.name),
                               child: Text(
                                 'Forgot Password?',
                                 style: textTheme.labelMedium!.copyWith(

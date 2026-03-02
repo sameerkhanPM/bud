@@ -141,8 +141,7 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
         );
-        if (user != null &&
-            user.subscriptionPlan != null &&
+        if (user.subscriptionPlan != null &&
             user.subscriptionPlan!.isNotEmpty) {
           R.router.goNamed(HomeView.name);
         } else {

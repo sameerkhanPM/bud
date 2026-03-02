@@ -72,7 +72,7 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
     Timer(Duration(seconds: 4), () async {
       bool isLoggedIn = await AuthService.instance.isLoggedInAsync;
       if (!mounted) return;
-      
+
       setState(() {
         if (isLoggedIn) {
           context.goNamed(HomeView.name);

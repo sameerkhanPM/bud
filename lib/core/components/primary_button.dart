@@ -159,52 +159,50 @@ class PrimaryButtonState extends State<PrimaryButton>
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
                   onTap: null, // tap is handled by GestureDetector already
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child:
-                          widget.isLoading
-                              ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    height: 15,
-                                    width: 15,
-                                    child: CircularProgressIndicator(
-                                      color:
-                                          widget.labelColor ??
-                                          colorScheme.onPrimary,
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                  10.width,
-                                  Text(
-                                    'Please wait...',
-                                    style: textTheme.labelMedium!.copyWith(
-                                      color:
-                                          widget.labelColor ??
-                                          colorScheme.onPrimary,
-                                      fontSize: widget.fontSize ?? 12.sp,
-                                      fontWeight:
-                                          widget.fontWeight ?? FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              )
-                              : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (widget.icon != null) ...[
-                                    widget.icon!,
-                                    const SizedBox(width: 6),
-                                  ],
-                                  child, // same text widget as before
-                                ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: widget.isLoading
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                height: 15,
+                                width: 15,
+                                child: CircularProgressIndicator(
+                                  color:
+                                      widget.labelColor ??
+                                      colorScheme.onPrimary,
+                                  strokeWidth: 2,
+                                ),
                               ),
-                    ),
+                              10.width,
+                              Text(
+                                'Please wait...',
+                                style: textTheme.labelMedium!.copyWith(
+                                  color:
+                                      widget.labelColor ??
+                                      colorScheme.onPrimary,
+                                  fontSize: widget.fontSize ?? 12.sp,
+                                  fontWeight:
+                                      widget.fontWeight ?? FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.icon != null) ...[
+                                widget.icon!,
+                                const SizedBox(width: 6),
+                              ],
+                              child, // same text widget as before
+                            ],
+                          ),
+                  ),
                 ),
               ),
-             
             ),
           ),
         ),
