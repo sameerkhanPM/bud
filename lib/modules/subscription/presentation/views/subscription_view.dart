@@ -18,6 +18,7 @@ import 'package:key_change_entertainment/modules/subscription/presentation/widge
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/success_dialog.dart';
 
+
 class SubscriptionView extends StatelessWidget {
   const SubscriptionView.builder(
     BuildContext context,
@@ -34,6 +35,17 @@ class SubscriptionView extends StatelessWidget {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     return GetBuilder<SubscriptionController>(
       init: SubscriptionController(),
+      initState: (state) {
+        final controller = state.controller as SubscriptionController;
+        controller.successCallback = () {
+          showDialog(
+            context: context,
+            builder: (context) {
+              return SuccessDialog();
+            },
+          );
+        };
+      },
       builder: (controller) {
         return Scaffold(
           floatingActionButton: Padding(
@@ -41,16 +53,7 @@ class SubscriptionView extends StatelessWidget {
             child: PrimaryButton(
               labelText: 'Start Subscription',
               onPressed: () async {
-                await controller.startSubscription(
-                  onComplete: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        return SuccessDialog();
-                      },
-                    );
-                  },
-                );
+                await controller.startSubscription();
               },
               isExpanded: true,
             ),
@@ -97,7 +100,16 @@ class SubscriptionView extends StatelessWidget {
                             : Icons.arrow_back,
                         color: colorScheme.primary,
                       ),
-                      // textColor: colorScheme.error,
+                    ),
+                    TextButton(
+                      onPressed: () => controller.restorePurchases(),
+                      child: Text(
+                        'Restore Subscriptions',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.primary,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
                     ),
                     Text('Choose Your Plan', style: textTheme.headlineMedium),
                     Text(
@@ -106,24 +118,31 @@ class SubscriptionView extends StatelessWidget {
                     ),
                     30.height,
                     DemoSongsWidget(),
-                    20.height,
-                    PlanCard(
-                      planType: PlanType.silver,
-                      isSelected: controller.planType == PlanType.silver,
-                      onTap: () => controller.selectPlanType(PlanType.silver),
-                    ),
                     10.height,
-                    PlanCard(
-                      planType: PlanType.gold,
-                      isSelected: controller.planType == PlanType.gold,
-                      onTap: () => controller.selectPlanType(PlanType.gold),
-                    ),
-                    10.height,
-                    PlanCard(
-                      planType: PlanType.platinum,
-                      isSelected: controller.planType == PlanType.platinum,
-                      onTap: () => controller.selectPlanType(PlanType.platinum),
-                    ),
+                    if (controller.isLoadingProducts)
+                      const Center(child: CircularProgressIndicator())
+                    else ...[
+                      PlanCard(
+                        planType: PlanType.silver,
+                        isSelected: controller.planType == PlanType.silver,
+                        price: controller.getPlanPrice(PlanType.silver),
+                        onTap: () => controller.selectPlanType(PlanType.silver),
+                      ),
+                      10.height,
+                      PlanCard(
+                        planType: PlanType.gold,
+                        isSelected: controller.planType == PlanType.gold,
+                        price: controller.getPlanPrice(PlanType.gold),
+                        onTap: () => controller.selectPlanType(PlanType.gold),
+                      ),
+                      10.height,
+                      PlanCard(
+                        planType: PlanType.platinum,
+                        isSelected: controller.planType == PlanType.platinum,
+                        price: controller.getPlanPrice(PlanType.platinum),
+                        onTap: () => controller.selectPlanType(PlanType.platinum),
+                      ),
+                    ],
                     100.height,
                   ],
                 ),

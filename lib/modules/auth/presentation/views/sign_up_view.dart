@@ -182,7 +182,7 @@ class SignUpView extends StatelessWidget {
                             ),
                             5.width,
                             GestureDetector(
-                              onTap: () => context.goNamed(SignInView.name),
+                              onTap: () => context.pop(),
                               child: Text(
                                 'Login',
                                 style: textTheme.labelMedium!.copyWith(

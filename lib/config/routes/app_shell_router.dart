@@ -4,6 +4,7 @@ import 'package:key_change_entertainment/app.dart';
 import 'package:key_change_entertainment/modules/dashboard/presentation/views/dashboard_view.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/music/presentation/views/music_view.dart';
+import 'package:key_change_entertainment/modules/music/presentation/views/playlist_detail_view.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/photos/presentation/views/photo_view.dart';
@@ -69,6 +70,17 @@ class AppShellRouter {
             path: MusicView.path,
             name: MusicView.name,
             builder: MusicView.builder,
+            routes: [
+              GoRoute(
+                path: PlaylistDetailView.path,
+                name: PlaylistDetailView.name,
+                parentNavigatorKey: navigatorKey,
+                builder: (context, state) {
+                  final int pIndex = int.parse(state.pathParameters['index'] ?? '0');
+                  return PlaylistDetailView(playlistIndex: pIndex);
+                },
+              ),
+            ],
           ),
         ],
       ),

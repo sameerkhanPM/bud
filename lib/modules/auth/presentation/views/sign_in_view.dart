@@ -11,6 +11,8 @@ import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/helper/input_validators.dart';
 import 'package:key_change_entertainment/modules/auth/controllers/sign_in_controller.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/forgot_password_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 
 class SignInView extends StatelessWidget {
@@ -92,7 +94,7 @@ class SignInView extends StatelessWidget {
                               ],
                             ),
                             GestureDetector(
-                              onTap: controller.forgotPassword,
+                              onTap: () => context.pushNamed(ForgotPasswordView.name),
                               child: Text(
                                 'Forgot Password?',
                                 style: textTheme.labelMedium!.copyWith(
@@ -167,7 +169,7 @@ class SignInView extends StatelessWidget {
                             ),
                             5.width,
                             GestureDetector(
-                              onTap: () => context.pop(),
+                              onTap: () => context.pushNamed(SignUpView.name),
                               child: Text(
                                 'Signup',
                                 style: textTheme.labelMedium!.copyWith(

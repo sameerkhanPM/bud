@@ -14,24 +14,28 @@ class MusicController extends GetxController {
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
       name: 'Snow Daze',
+      subTitle: 'Lofi Girl',
       image: 'assets/images/dummy_image_1.png',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
       name: 'Curiosity',
+      subTitle: 'Moonlight',
       image: 'assets/images/dummy_image_3.png',
     ),
     MusicModel(
       audioPath: 'music/austin\'s_revenge.wav',
       source: AudioSource.asset,
       name: 'Austin\'s Revenge',
+      subTitle: 'The Revengers',
       image: 'assets/images/dummy_image_4.png',
     ),
     MusicModel(
       audioPath: 'music/ladybird.wav',
       source: AudioSource.asset,
       name: 'Ladybird',
+      subTitle: 'Nature Symphony',
       image: 'assets/images/dummy_image_4.png',
     ),
   ];
@@ -89,14 +93,14 @@ class MusicController extends GetxController {
       'songs': <MusicModel>[],
     });
     _savePlaylists();
-    AppToaster.showToast('Created', subTitle: 'Playlist \$title created.', type: ToastificationType.success);
+    AppToaster.showToast('Created', subTitle: 'Playlist $title created.', type: ToastificationType.success);
   }
 
   void deletePlaylist(int index) {
     String title = playlists[index]['title'];
     playlists.removeAt(index);
     _savePlaylists();
-    AppToaster.showToast('Deleted', subTitle: 'Playlist \$title deleted.', type: ToastificationType.success);
+    AppToaster.showToast('Deleted', subTitle: 'Playlist $title deleted.', type: ToastificationType.success);
   }
 
   void addSongToPlaylist(int playlistIndex, MusicModel song) {
@@ -104,7 +108,7 @@ class MusicController extends GetxController {
     if (!songs.any((s) => s.audioPath == song.audioPath)) {
       songs.add(song);
       _savePlaylists();
-      AppToaster.showToast('Added', subTitle: '\${song.name} added.', type: ToastificationType.success);
+      AppToaster.showToast('Added', subTitle: '${song.name} added.', type: ToastificationType.success);
     } else {
       AppToaster.showToast('Exists', subTitle: 'Song already in playlist.', type: ToastificationType.warning);
     }

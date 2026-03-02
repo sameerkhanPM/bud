@@ -3,19 +3,96 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
+import 'package:key_change_entertainment/core/services/iap_service.dart';
 
 class SubscriptionController extends GetxController {
   PlanType _planType = PlanType.silver;
   PlanType get planType => _planType;
+
+  bool _isLoadingProducts = true;
+  bool get isLoadingProducts => _isLoadingProducts;
+
+  VoidCallback? successCallback;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _initIAP();
+  }
+
+  Future<void> _initIAP() async {
+    IAPService.instance.onPurchaseSuccess = (details) {
+      _startSubscriptionOnDB(onComplete: () {
+        successCallback?.call();
+        update();
+      });
+    };
+
+    // Load products
+    await IAPService.instance.loadProducts();
+    _isLoadingProducts = false;
+    update();
+  }
+
+  Future<void> restorePurchases() async {
+    await InAppPurchase.instance.restorePurchases();
+  }
 
   void selectPlanType(PlanType type) {
     _planType = type;
     update();
   }
 
-  Future<void> startSubscription({required VoidCallback onComplete}) async {
+  String getPlanPrice(PlanType type) {
+    String id;
+    switch (type) {
+      case PlanType.silver:
+        id = IAPService.silverPlanId;
+        break;
+      case PlanType.gold:
+        id = IAPService.goldPlanId;
+        break;
+      case PlanType.platinum:
+        id = IAPService.platinumPlanId;
+        break;
+    }
+
+    final product = IAPService.instance.products
+        .firstWhereOrNull((element) => element.id == id);
+    return product?.price ?? _getFallbackPrice(type);
+  }
+
+  String _getFallbackPrice(PlanType type) {
+    switch (type) {
+      case PlanType.silver:
+        return r'$0.99';
+      case PlanType.gold:
+        return r'$1.99';
+      case PlanType.platinum:
+        return r'$19.99';
+    }
+  }
+
+  Future<void> startSubscription() async {
+    String productId;
+    switch (_planType) {
+      case PlanType.silver:
+        productId = IAPService.silverPlanId;
+        break;
+      case PlanType.gold:
+        productId = IAPService.goldPlanId;
+        break;
+      case PlanType.platinum:
+        productId = IAPService.platinumPlanId;
+        break;
+    }
+    await IAPService.instance.buyProduct(productId);
+  }
+
+  Future<void> _startSubscriptionOnDB({required VoidCallback onComplete}) async {
     await NetworkCall.networkCall(
       future: () async {
         final userId = FirebaseAuth.instance.currentUser?.uid;

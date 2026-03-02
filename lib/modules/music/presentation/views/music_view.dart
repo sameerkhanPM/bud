@@ -17,6 +17,7 @@ import 'package:key_change_entertainment/modules/music/controllers/music_control
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
+import 'package:key_change_entertainment/modules/music/presentation/views/playlist_detail_view.dart';
 
 class MusicView extends StatelessWidget {
   const MusicView.builder(
@@ -57,8 +58,14 @@ class MusicView extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: () {
-                          controller.createNewPlaylist(textController.text);
-                          Navigator.pop(context);
+                          if (textController.text.isNotEmpty) {
+                            controller.createNewPlaylist(textController.text);
+                            Navigator.pop(context);
+                            context.pushNamed(
+                              PlaylistDetailView.name,
+                              pathParameters: {'index': (controller.playlists.length - 1).toString()},
+                            );
+                          }
                         },
                         child: Text('Create'),
                       ),
@@ -117,13 +124,13 @@ class MusicView extends StatelessWidget {
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
                             musicList: [
-                              MusicModel(
-                                audioPath: 'music/snow_daze.wav',
-                                source: AudioSource.asset,
-                                name: 'Seaside Sunset',
-                                subTitle: 'Warm ocean waves & evening piano.',
-                                image: 'assets/images/sunset_image.png',
-                              ),
+                                MusicModel(
+                                  audioPath: 'music/snow_daze.wav',
+                                  source: AudioSource.asset,
+                                  name: 'Snow Daze',
+                                  subTitle: 'Lofi Girl',
+                                  image: 'assets/images/sunset_image.png',
+                                ),
                             ],
                             currentIndex: 0,
                           ),
@@ -180,19 +187,12 @@ class MusicView extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'Seaside Sunset',
+                                        'Snow Daze',
                                         style: textTheme.headlineMedium!
                                             .copyWith(
                                               fontSize: 16.sp,
                                               color: AppColors.kWhite,
                                             ),
-                                      ),
-                                      Text(
-                                        'Warm ocean waves & evening piano.',
-                                        style: textTheme.labelMedium!.copyWith(
-                                          fontWeight: FontWeight.normal,
-                                          color: AppColors.kWhite,
-                                        ),
                                       ),
                                     ],
                                   ),
@@ -227,21 +227,10 @@ class MusicView extends StatelessWidget {
                             playlist['songs'] as List<MusicModel>;
                         return GestureDetector(
                           onTap: () {
-                            if (songs.isEmpty) {
-                              AppToaster.showToast(
-                                'Empty',
-                                subTitle: 'Add some songs first',
-                                type: ToastificationType.warning,
-                              );
-                              return;
-                            }
                             HapticFeedback.lightImpact();
                             context.pushNamed(
-                              MusicPlayer.name,
-                              extra: MusicPlayerModel(
-                                musicList: songs,
-                                currentIndex: 0,
-                              ),
+                              PlaylistDetailView.name,
+                              pathParameters: {'index': index.toString()},
                             );
                           },
                           child: Container(

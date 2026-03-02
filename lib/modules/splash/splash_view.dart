@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
-import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 
@@ -77,7 +77,7 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
         if (isLoggedIn) {
           context.goNamed(HomeView.name);
         } else {
-          context.goNamed(SignUpView.name);
+          context.goNamed(SignInView.name);
         }
       });
     });

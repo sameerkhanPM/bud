@@ -11,11 +11,13 @@ enum PlanType { silver, gold, platinum }
 class PlanCard extends StatelessWidget {
   final PlanType planType;
   final bool isSelected;
+  final String? price;
   final VoidCallback? onTap;
   const PlanCard({
     super.key,
     required this.planType,
     this.isSelected = false,
+    this.price,
     this.onTap,
   });
 
@@ -31,6 +33,7 @@ class PlanCard extends StatelessWidget {
   }
 
   String get _planPrice {
+    if (price != null) return price!;
     switch (planType) {
       case PlanType.silver:
         return '\$0.99';

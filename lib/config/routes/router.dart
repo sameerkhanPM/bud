@@ -3,6 +3,7 @@ import 'package:key_change_entertainment/app.dart';
 import 'package:key_change_entertainment/config/routes/app_shell_router.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/forgot_password_view.dart';
 import 'package:key_change_entertainment/modules/splash/splash_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/demo_songs_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
@@ -24,14 +25,19 @@ class AppRouter {
         builder: SplashView.builder,
       ),
       GoRoute(
-        path: SignUpView.path,
-        name: SignUpView.name,
-        builder: SignUpView.builder,
+        path: SignInView.path,
+        name: SignInView.name,
+        builder: SignInView.builder,
         routes: [
           GoRoute(
-            path: SignInView.path,
-            name: SignInView.name,
-            builder: SignInView.builder,
+            path: SignUpView.path,
+            name: SignUpView.name,
+            builder: SignUpView.builder,
+          ),
+          GoRoute(
+            path: ForgotPasswordView.path,
+            name: ForgotPasswordView.name,
+            builder: ForgotPasswordView.builder,
           ),
         ],
       ),
