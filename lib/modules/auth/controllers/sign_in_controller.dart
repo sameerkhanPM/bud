@@ -22,6 +22,9 @@ class SignInController extends GetxController {
   bool _isRememberMe = false;
   bool get isRememberMe => _isRememberMe;
 
+  bool _isResetLinkSent = false;
+  bool get isResetLinkSent => _isResetLinkSent;
+
   @override
   void onInit() {
     super.onInit();
@@ -173,6 +176,8 @@ class SignInController extends GetxController {
         log(error.toString(), stackTrace: stackTrace);
       },
       onComplete: (_) {
+        _isResetLinkSent = true;
+        update();
         AppToaster.showToast(
           'Reset Link Sent',
           subTitle: 'Password reset link has been sent to $email.',

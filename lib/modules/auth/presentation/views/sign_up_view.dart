@@ -21,7 +21,7 @@ class SignUpView extends StatelessWidget {
     super.key,
   });
 
-  static const String path = '/sign-up';
+  static const String path = 'sign-up';
   static const String name = 'sign-up';
 
   @override

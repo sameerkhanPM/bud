@@ -36,15 +36,17 @@ class SubscriptionView extends StatelessWidget {
     return GetBuilder<SubscriptionController>(
       init: SubscriptionController(),
       initState: (state) {
-        final controller = state.controller as SubscriptionController;
-        controller.successCallback = () {
-          showDialog(
-            context: context,
-            builder: (context) {
-              return SuccessDialog();
-            },
-          );
-        };
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final controller = Get.find<SubscriptionController>();
+          controller.successCallback = () {
+            showDialog(
+              context: context,
+              builder: (context) {
+                return SuccessDialog();
+              },
+            );
+          };
+        });
       },
       builder: (controller) {
         return Scaffold(

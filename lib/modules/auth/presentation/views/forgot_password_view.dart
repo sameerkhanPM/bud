@@ -44,35 +44,85 @@ class ForgotPasswordView extends StatelessWidget {
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PrimaryAnimatedList(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('Forgot Password?', style: textTheme.headlineMedium),
-                      Text(
-                        'Enter your email address and we\'ll send you a link to reset your password.',
-                        style: textTheme.labelMedium,
-                      ),
-                      30.height,
-                      PrimaryTextField(
-                        controller: controller.emailController,
-                        hintText: 'Email Address',
-                        validator: InputValidators.email,
-                        backgroundColor: colorScheme.surface,
-                        keyboardType: TextInputType.emailAddress,
-                        prefix: SvgPicture.asset(
-                          AppAssets.emailIcon,
-                          color: colorScheme.onSurface,
+                  child: controller.isResetLinkSent
+                      ? PrimaryAnimatedList(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.mark_email_read_rounded,
+                                size: 80,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            30.height,
+                            Text(
+                              'Check Your Email',
+                              style: textTheme.headlineMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            10.height,
+                            Text(
+                              'We have sent a password recovery link to:\n${controller.emailController.text}',
+                              style: textTheme.labelMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            40.height,
+                            PrimaryButton(
+                              labelText: 'Back to Login',
+                              isExpanded: true,
+                              onPressed: () => context.pop(),
+                            ),
+                          ],
+                        )
+                      : PrimaryAnimatedList(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('Forgot Password?', style: textTheme.headlineMedium),
+                            Text(
+                              'Enter your email address and we\'ll send you a link to reset your password.',
+                              style: textTheme.labelMedium,
+                            ),
+                            30.height,
+                            PrimaryTextField(
+                              controller: controller.emailController,
+                              hintText: 'Email Address',
+                              validator: InputValidators.email,
+                              backgroundColor: colorScheme.surface,
+                              keyboardType: TextInputType.emailAddress,
+                              prefix: SvgPicture.asset(
+                                AppAssets.emailIcon,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                            40.height,
+                            PrimaryButton(
+                              labelText: 'Send Reset Link',
+                              isExpanded: true,
+                              onPressed: controller.forgotPassword,
+                            ),
+                            20.height,
+                            Center(
+                              child: TextButton(
+                                onPressed: () => context.pop(),
+                                child: Text(
+                                  'Back to Login',
+                                  style: textTheme.labelMedium!.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      40.height,
-                      PrimaryButton(
-                        labelText: 'Send Reset Link',
-                        isExpanded: true,
-                        onPressed: controller.forgotPassword,
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),

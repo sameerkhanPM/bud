@@ -22,7 +22,7 @@ class SignInView extends StatelessWidget {
     super.key,
   });
 
-  static const String path = 'sign-in';
+  static const String path = '/sign-in';
   static const String name = 'sign-in';
 
   @override
