@@ -12,16 +12,28 @@ class Database {
   CollectionReference<UserModel> get users => FirebaseFirestore.instance
       .collection('users')
       .withConverter(
-        fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
+        fromFirestore: (snapshot, _) {
+          final data = snapshot.data();
+          if (data == null) {
+            throw StateError('missing data');
+          }
+          return UserModel.fromJson(data);
+        },
         toFirestore: (user, _) => user.toJson(),
       );
 
-  // get user by id
   Future<UserModel?> getUserById(String id) async {
     try {
       DocumentSnapshot<UserModel> snapshot = await users.doc(id).get();
       return snapshot.data();
     } catch (e) {
+      // If fromJson fails due to missing fields (e.g. type 'Null' is not a subtype of type 'String')
+      // it might throw inside get() rather than data(). We catch it here and return null.
+      if (e is TypeError ||
+          e is StateError ||
+          e.toString().contains("type 'Null' is not a subtype")) {
+        return null;
+      }
       rethrow;
     }
   }

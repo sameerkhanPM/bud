@@ -67,6 +67,7 @@ class SignInController extends GetxController {
         log(error.toString(), stackTrace: stackTrace);
       },
       onComplete: (_) async {
+        if (userCredential == null) return;
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'You are now logged in to your account',

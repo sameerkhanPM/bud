@@ -37,6 +37,7 @@ class SignUpController extends GetxController {
         userCredential = await AuthRepository.instance.signInWithGoogle();
       },
       onComplete: (_) async {
+        if (userCredential == null) return;
         AppToaster.showToast(
           'Login Successful',
           subTitle: 'You are now logged in to your account',

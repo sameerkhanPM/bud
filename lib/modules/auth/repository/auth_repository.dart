@@ -47,7 +47,36 @@ class AuthRepository {
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      return await AuthService.instance.signInWithGoogle();
+      final credential = await AuthService.instance.signInWithGoogle();
+      if (credential != null && credential.user != null) {
+        final existingUser = await Database.instance.getUserById(
+          credential.user!.uid,
+        );
+        if (existingUser == null) {
+          UserModel user = UserModel(
+            id: credential.user!.uid,
+            email: credential.user!.email ?? '',
+            fullName: credential.user!.displayName ?? 'Google User',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+          await Database.instance.users.doc(user.id).set(user);
+          CacheManager.instance.saveData(AppConstants.userId, user.id);
+          CacheManager.instance.saveData(AppConstants.username, user.fullName);
+          CacheManager.instance.saveData(AppConstants.email, user.email);
+        } else {
+          CacheManager.instance.saveData(AppConstants.userId, existingUser.id);
+          CacheManager.instance.saveData(
+            AppConstants.username,
+            existingUser.fullName,
+          );
+          CacheManager.instance.saveData(
+            AppConstants.email,
+            existingUser.email,
+          );
+        }
+      }
+      return credential;
     } catch (e) {
       rethrow;
     }
