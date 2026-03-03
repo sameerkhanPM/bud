@@ -49,9 +49,14 @@ class ProductSheet extends StatelessWidget {
                 final product = products[index];
                 return GestureDetector(
                   onTap: () async {
-                    final Uri url = Uri.parse('https://www.keychangeent.com/store');
+                    final Uri url = Uri.parse(
+                      'https://www.keychangeent.com/store${product.path}',
+                    );
                     try {
-                      await launchUrl(url, mode: LaunchMode.externalApplication);
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode.externalApplication,
+                      );
                     } catch (e) {
                       debugPrint('Could not launch $url: $e');
                     }
@@ -73,11 +78,18 @@ class ProductSheet extends StatelessWidget {
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
-                              width: 70,
-                              height: 70,
-                              color: colorScheme.onSurface.withValues(alpha: 0.1),
-                              child: Icon(Icons.music_note, color: colorScheme.onSurface.withValues(alpha: 0.5)),
-                            ),
+                                  width: 70,
+                                  height: 70,
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  child: Icon(
+                                    Icons.music_note,
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                ),
                           ),
                         ),
                         16.width,

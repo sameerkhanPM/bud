@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
@@ -25,13 +24,17 @@ class IAPService {
 
   void initialize() {
     final Stream<List<PurchaseDetails>> purchaseUpdated = _iap.purchaseStream;
-    _subscription = purchaseUpdated.listen((purchaseDetailsList) {
-      _listenToPurchaseUpdated(purchaseDetailsList);
-    }, onDone: () {
-      _subscription.cancel();
-    }, onError: (error) {
-      // handle error here.
-    });
+    _subscription = purchaseUpdated.listen(
+      (purchaseDetailsList) {
+        _listenToPurchaseUpdated(purchaseDetailsList);
+      },
+      onDone: () {
+        _subscription.cancel();
+      },
+      onError: (error) {
+        // handle error here.
+      },
+    );
     _checkAvailability();
   }
 
@@ -43,7 +46,9 @@ class IAPService {
   }
 
   Future<void> loadProducts() async {
-    final ProductDetailsResponse response = await _iap.queryProductDetails(_kIds);
+    final ProductDetailsResponse response = await _iap.queryProductDetails(
+      _kIds,
+    );
     if (response.notFoundIDs.isNotEmpty) {
       debugPrint('IDs not found: ${response.notFoundIDs}');
     }
@@ -55,7 +60,11 @@ class IAPService {
     try {
       product = products.firstWhere((element) => element.id == productId);
     } catch (e) {
-      AppToaster.showToast('Error', subTitle: 'Product not found: $productId', type: ToastificationType.error);
+      AppToaster.showToast(
+        'Error',
+        subTitle: 'Product not found: $productId',
+        type: ToastificationType.error,
+      );
       return;
     }
 
@@ -75,7 +84,11 @@ class IAPService {
         // Show pending UI
       } else {
         if (purchaseDetails.status == PurchaseStatus.error) {
-          AppToaster.showToast('Purchase Error', subTitle: purchaseDetails.error?.message ?? 'Unknown error', type: ToastificationType.error);
+          AppToaster.showToast(
+            'Purchase Error',
+            subTitle: purchaseDetails.error?.message ?? 'Unknown error',
+            type: ToastificationType.error,
+          );
         } else if (purchaseDetails.status == PurchaseStatus.purchased ||
             purchaseDetails.status == PurchaseStatus.restored) {
           // Verify purchase here
