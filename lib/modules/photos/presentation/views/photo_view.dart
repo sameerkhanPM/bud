@@ -1,18 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
-import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/helper/app_utils.dart';
-import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 import 'package:key_change_entertainment/modules/photos/controllers/photo_controller.dart';
 import 'package:key_change_entertainment/modules/photos/presentation/widgets/full_screen_image_viewer.dart';
@@ -41,22 +38,11 @@ class PhotoView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'My Pet Gallery',
-                      style: textTheme.headlineMedium!.copyWith(
-                        fontSize: 20.sp,
-                      ),
-                    ),
-                    Spacer(),
-                    SvgPicture.asset(
-                      AppAssets.searchIcon,
-                      color: colorScheme.onSurface,
-                    ),
-                    20.width,
-                    ThemeModeSwitch(),
-                  ],
+                AppBarWidget(
+                  title: ValueNotifier('My Pet Gallery'),
+                  textTheme: textTheme,
+                  colorScheme: colorScheme,
+                  showSearch: false,
                 ),
                 20.height,
                 PrimaryButton(

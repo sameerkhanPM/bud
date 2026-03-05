@@ -5,20 +5,20 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
+import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
-import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 import 'package:key_change_entertainment/modules/music/controllers/music_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 import 'package:key_change_entertainment/modules/music/presentation/views/playlist_detail_view.dart';
 
-class MusicView extends StatelessWidget {
+class MusicView extends StatefulWidget {
   const MusicView.builder(
     BuildContext context,
     GoRouterState state, {
@@ -27,6 +27,20 @@ class MusicView extends StatelessWidget {
 
   static final String name = 'music';
   static final String path = '/music';
+
+  @override
+  State<MusicView> createState() => _MusicViewState();
+}
+
+class _MusicViewState extends State<MusicView> {
+  final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<String> _searchQuery = ValueNotifier('');
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchQuery.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,22 +108,15 @@ class MusicView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Playlists',
-                          style: textTheme.headlineMedium!.copyWith(
-                            fontSize: 20.sp,
-                          ),
-                        ),
-                        Spacer(),
-                        SvgPicture.asset(
-                          AppAssets.searchIcon,
-                          color: colorScheme.onSurface,
-                        ),
-                        20.width,
-                        ThemeModeSwitch(),
-                      ],
+                    AppBarWidget(
+                      title: ValueNotifier('Playlists'),
+                      textTheme: textTheme,
+                      colorScheme: colorScheme,
+                      searchController: _searchController,
+                      hintText: 'Search playlists...',
+                      onChanged: (value) {
+                        _searchQuery.value = value ?? '';
+                      },
                     ),
                     20.height,
                     Text(
@@ -219,242 +226,286 @@ class MusicView extends StatelessWidget {
                       ),
                     ),
                     20.height,
-                    ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: controller.playlists.length,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final playlist = controller.playlists[index];
-                        final List<MusicModel> songs =
-                            playlist['songs'] as List<MusicModel>;
-                        return GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            context.pushNamed(
-                              PlaylistDetailView.name,
-                              pathParameters: {'index': index.toString()},
-                            );
-                          },
-                          child: Container(
-                            margin: EdgeInsets.only(bottom: 10),
-                            padding: EdgeInsets.all(6),
-                            decoration: ShapeDecoration(
-                              shape: SmoothRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                smoothness: 1,
+                    ValueListenableBuilder<String>(
+                      valueListenable: _searchQuery,
+                      builder: (context, query, _) {
+                        final allPlaylists = controller.playlists;
+                        final filtered = query.isEmpty
+                            ? allPlaylists
+                            : allPlaylists
+                                  .where(
+                                    (p) => (p['title'] as String)
+                                        .toLowerCase()
+                                        .contains(query.toLowerCase()),
+                                  )
+                                  .toList();
+                        if (filtered.isEmpty && query.isNotEmpty) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20),
+                            child: Center(
+                              child: Text(
+                                'No playlists for "$query"',
+                                style: textTheme.labelMedium!.copyWith(
+                                  fontWeight: FontWeight.normal,
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
                               ),
-                              shadows: [
-                                BoxShadow(
-                                  offset: Offset(0, 39),
-                                  color: AppColors.kBlack.withValues(
-                                    alpha: 0.1,
-                                  ),
-                                  blurRadius: 148.4,
-                                ),
-                              ],
-                              color: isDarkMode
-                                  ? colorScheme.onSurface.withValues(
-                                      alpha: 0.07,
-                                    )
-                                  : colorScheme.surface,
                             ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  height: 46,
-                                  width: 46,
-                                  clipBehavior: Clip.hardEdge,
-                                  decoration: ShapeDecoration(
-                                    color: index == 0
-                                        ? colorScheme.primary
-                                        : null,
-                                    shape: SmoothRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      smoothness: 1,
-                                    ),
+                          );
+                        }
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: filtered.length,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final playlist = filtered[index];
+                            final int originalIndex = allPlaylists.indexOf(
+                              playlist,
+                            );
+                            final List<MusicModel> songs =
+                                playlist['songs'] as List<MusicModel>;
+                            return GestureDetector(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                context.pushNamed(
+                                  PlaylistDetailView.name,
+                                  pathParameters: {
+                                    'index': originalIndex.toString(),
+                                  },
+                                );
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(bottom: 10),
+                                padding: EdgeInsets.all(6),
+                                decoration: ShapeDecoration(
+                                  shape: SmoothRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    smoothness: 1,
                                   ),
-                                  child: index == 0
-                                      ? Icon(
-                                          Icons.favorite_outline_rounded,
-                                          color: colorScheme.onPrimary,
-                                        )
-                                      : Image.asset(
-                                          'assets/images/dummy_image_${index + 1}.png',
-                                          fit: BoxFit.cover,
-                                        ),
-                                ),
-                                10.width,
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      playlist['title'],
-                                      style: textTheme.headlineMedium!.copyWith(
-                                        fontSize: 12.sp,
+                                  shadows: [
+                                    BoxShadow(
+                                      offset: Offset(0, 39),
+                                      color: AppColors.kBlack.withValues(
+                                        alpha: 0.1,
                                       ),
+                                      blurRadius: 148.4,
                                     ),
-                                    3.height,
-                                    if (index == 0)
-                                      Row(
-                                        children: [
-                                          SvgPicture.asset(
-                                            AppAssets.pinIcon,
-                                            height: 15,
+                                  ],
+                                  color: isDarkMode
+                                      ? colorScheme.onSurface.withValues(
+                                          alpha: 0.07,
+                                        )
+                                      : colorScheme.surface,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 46,
+                                      width: 46,
+                                      clipBehavior: Clip.hardEdge,
+                                      decoration: ShapeDecoration(
+                                        color: originalIndex == 0
+                                            ? colorScheme.primary
+                                            : null,
+                                        shape: SmoothRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            10,
                                           ),
-                                          3.width,
+                                          smoothness: 1,
+                                        ),
+                                      ),
+                                      child: originalIndex == 0
+                                          ? Icon(
+                                              Icons.favorite_outline_rounded,
+                                              color: colorScheme.onPrimary,
+                                            )
+                                          : Image.asset(
+                                              'assets/images/dummy_image_${originalIndex + 1}.png',
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
+                                    10.width,
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          playlist['title'],
+                                          style: textTheme.headlineMedium!
+                                              .copyWith(fontSize: 12.sp),
+                                        ),
+                                        3.height,
+                                        if (originalIndex == 0)
+                                          Row(
+                                            children: [
+                                              SvgPicture.asset(
+                                                AppAssets.pinIcon,
+                                                height: 15,
+                                              ),
+                                              3.width,
+                                              Text(
+                                                'Auto playlist',
+                                                style: textTheme.labelMedium!
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      fontWeight:
+                                                          FontWeight.normal,
+                                                    ),
+                                              ),
+                                            ],
+                                          )
+                                        else
                                           Text(
-                                            'Auto playlist',
+                                            '${songs.length} Tracks',
                                             style: textTheme.labelMedium!
                                                 .copyWith(
                                                   fontSize: 10.sp,
                                                   fontWeight: FontWeight.normal,
                                                 ),
                                           ),
-                                        ],
-                                      )
-                                    else
-                                      Text(
-                                        '${songs.length} Tracks',
-                                        style: textTheme.labelMedium!.copyWith(
-                                          fontSize: 10.sp,
-                                          fontWeight: FontWeight.normal,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                Spacer(),
-                                IconButton(
-                                  onPressed: () {
-                                    showModalBottomSheet(
-                                      context: context,
-                                      builder: (_) {
-                                        return Container(
-                                          padding: EdgeInsets.all(16),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              ListTile(
-                                                leading: Icon(Icons.add),
-                                                title: Text('Add Song'),
-                                                onTap: () {
-                                                  Navigator.pop(context);
-                                                  showDialog(
-                                                    context: context,
-                                                    builder: (_) => AlertDialog(
-                                                      title: Text(
-                                                        'Select Song',
-                                                      ),
-                                                      content: SizedBox(
-                                                        width: double.maxFinite,
-                                                        height: 300,
-                                                        child: ListView.builder(
-                                                          shrinkWrap: true,
-                                                          itemCount: controller
-                                                              .availableSongs
-                                                              .length,
-                                                          itemBuilder: (context, i) {
-                                                            final song = controller
-                                                                .availableSongs[i];
-                                                            return ListTile(
-                                                              title: Text(
-                                                                song.name,
-                                                              ),
-                                                              onTap: () {
-                                                                controller
-                                                                    .addSongToPlaylist(
-                                                                      index,
-                                                                      song,
+                                      ],
+                                    ),
+                                    Spacer(),
+                                    IconButton(
+                                      onPressed: () {
+                                        showModalBottomSheet(
+                                          context: context,
+                                          builder: (_) {
+                                            return Container(
+                                              padding: EdgeInsets.all(16),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  ListTile(
+                                                    leading: Icon(Icons.add),
+                                                    title: Text('Add Song'),
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (_) => AlertDialog(
+                                                          title: Text(
+                                                            'Select Song',
+                                                          ),
+                                                          content: SizedBox(
+                                                            width: double
+                                                                .maxFinite,
+                                                            height: 300,
+                                                            child: ListView.builder(
+                                                              shrinkWrap: true,
+                                                              itemCount: controller
+                                                                  .availableSongs
+                                                                  .length,
+                                                              itemBuilder: (context, i) {
+                                                                final song =
+                                                                    controller
+                                                                        .availableSongs[i];
+                                                                return ListTile(
+                                                                  title: Text(
+                                                                    song.name,
+                                                                  ),
+                                                                  onTap: () {
+                                                                    controller
+                                                                        .addSongToPlaylist(
+                                                                          originalIndex,
+                                                                          song,
+                                                                        );
+                                                                    Navigator.pop(
+                                                                      context,
                                                                     );
-                                                                Navigator.pop(
-                                                                  context,
+                                                                  },
                                                                 );
                                                               },
-                                                            );
-                                                          },
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                              ListTile(
-                                                leading: Icon(
-                                                  Icons.remove_circle_outline,
-                                                ),
-                                                title: Text('Remove Song'),
-                                                onTap: () {
-                                                  Navigator.pop(context);
-                                                  showDialog(
-                                                    context: context,
-                                                    builder: (_) => AlertDialog(
-                                                      title: Text(
-                                                        'Select Song to Remove',
-                                                      ),
-                                                      content: SizedBox(
-                                                        width: double.maxFinite,
-                                                        height: 300,
-                                                        child: ListView.builder(
-                                                          shrinkWrap: true,
-                                                          itemCount:
-                                                              songs.length,
-                                                          itemBuilder: (context, i) {
-                                                            final song =
-                                                                songs[i];
-                                                            return ListTile(
-                                                              title: Text(
-                                                                song.name,
-                                                              ),
-                                                              onTap: () {
-                                                                controller
-                                                                    .removeSongFromPlaylist(
-                                                                      index,
-                                                                      i,
-                                                                    );
-                                                                Navigator.pop(
-                                                                  context,
-                                                                );
-                                                              },
-                                                            );
-                                                          },
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                              ListTile(
-                                                leading: Icon(
-                                                  Icons.delete,
-                                                  color: Colors.red,
-                                                ),
-                                                title: Text(
-                                                  'Delete Playlist',
-                                                  style: TextStyle(
-                                                    color: Colors.red,
+                                                      );
+                                                    },
                                                   ),
-                                                ),
-                                                onTap: () {
-                                                  controller.deletePlaylist(
-                                                    index,
-                                                  );
-                                                  Navigator.pop(context);
-                                                },
+                                                  ListTile(
+                                                    leading: Icon(
+                                                      Icons
+                                                          .remove_circle_outline,
+                                                    ),
+                                                    title: Text('Remove Song'),
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (_) => AlertDialog(
+                                                          title: Text(
+                                                            'Select Song to Remove',
+                                                          ),
+                                                          content: SizedBox(
+                                                            width: double
+                                                                .maxFinite,
+                                                            height: 300,
+                                                            child: ListView.builder(
+                                                              shrinkWrap: true,
+                                                              itemCount:
+                                                                  songs.length,
+                                                              itemBuilder: (context, i) {
+                                                                final song =
+                                                                    songs[i];
+                                                                return ListTile(
+                                                                  title: Text(
+                                                                    song.name,
+                                                                  ),
+                                                                  onTap: () {
+                                                                    controller
+                                                                        .removeSongFromPlaylist(
+                                                                          originalIndex,
+                                                                          i,
+                                                                        );
+                                                                    Navigator.pop(
+                                                                      context,
+                                                                    );
+                                                                  },
+                                                                );
+                                                              },
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                  ListTile(
+                                                    leading: Icon(
+                                                      Icons.delete,
+                                                      color: Colors.red,
+                                                    ),
+                                                    title: Text(
+                                                      'Delete Playlist',
+                                                      style: TextStyle(
+                                                        color: Colors.red,
+                                                      ),
+                                                    ),
+                                                    onTap: () {
+                                                      controller.deletePlaylist(
+                                                        originalIndex,
+                                                      );
+                                                      Navigator.pop(context);
+                                                    },
+                                                  ),
+                                                ],
                                               ),
-                                            ],
-                                          ),
+                                            );
+                                          },
                                         );
                                       },
-                                    );
-                                  },
-                                  icon: Icon(
-                                    Icons.more_vert_rounded,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                              ],
-                            ), // end Row
-                          ), // end Container
-                        ); // end GestureDetector
+                                      icon: Icon(
+                                        Icons.more_vert_rounded,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ), // end Row
+                              ), // end Container
+                            ); // end GestureDetector
+                          },
+                        );
                       },
                     ),
                   ],

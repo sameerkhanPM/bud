@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
+import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
-import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
@@ -15,7 +14,6 @@ import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
-import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView.builder(
@@ -87,13 +85,23 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   final ValueNotifier<String> _fullName = ValueNotifier('');
+  final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<String> _searchQuery = ValueNotifier('');
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       String? name = await CacheManager.instance.getData(AppConstants.username);
-      _fullName.value = name ?? 'User';
+      _fullName.value = '${_getGreeting()} ${name ?? 'User'} 👋';
     });
+  }
+
+  @override
+  void dispose() {
+    _fullName.dispose();
+    _searchController.dispose();
+    _searchQuery.dispose();
+    super.dispose();
   }
 
   String _getGreeting() {
@@ -122,30 +130,15 @@ class _HomeViewState extends State<HomeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ValueListenableBuilder(
-                    valueListenable: _fullName,
-                    builder: (context, value, child) {
-                      return Text(
-                        '${_getGreeting()}, $value 👋',
-                        style: textTheme.headlineMedium!.copyWith(
-                          fontSize: 16.sp,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      );
-                    },
-                  ),
-                ),
-                SvgPicture.asset(
-                  AppAssets.searchIcon,
-                  color: colorScheme.onSurface,
-                ),
-                20.width,
-                ThemeModeSwitch(),
-              ],
+            AppBarWidget(
+              title: _fullName,
+              textTheme: textTheme,
+              colorScheme: colorScheme,
+              searchController: _searchController,
+              hintText: 'Search music...',
+              onChanged: (value) {
+                _searchQuery.value = value ?? '';
+              },
             ),
             20.height,
             Text(
@@ -263,143 +256,190 @@ class _HomeViewState extends State<HomeView> {
               style: textTheme.headlineMedium!.copyWith(fontSize: 14.sp),
             ),
             15.height,
-            SizedBox(
-              height: 130,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: HomeView._browseByMood.map((e) {
-                  int index = HomeView._browseByMood.indexOf(e);
+            ValueListenableBuilder<String>(
+              valueListenable: _searchQuery,
+              builder: (context, query, _) {
+                final filtered = HomeView._browseByMood
+                    .where(
+                      (e) => e.name.toLowerCase().contains(query.toLowerCase()),
+                    )
+                    .toList();
+                if (filtered.isEmpty && query.isNotEmpty) {
                   return Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: GestureDetector(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(
+                      child: Text(
+                        'No mood results for "$query"',
+                        style: textTheme.labelMedium!.copyWith(
+                          fontWeight: FontWeight.normal,
+                          color: colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return SizedBox(
+                  height: 130,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: filtered.map((e) {
+                      int originalIndex = HomeView._browseByMood.indexOf(e);
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            context.pushNamed(
+                              MusicPlayer.name,
+                              extra: MusicPlayerModel(
+                                musicList: HomeView._browseByMood,
+                                currentIndex: originalIndex,
+                              ),
+                            );
+                          },
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                height: 100,
+                                width: 100,
+                                clipBehavior: Clip.hardEdge,
+                                decoration: ShapeDecoration(
+                                  shape: SmoothRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    smoothness: 1,
+                                  ),
+                                ),
+                                child: Image.asset(e.image, fit: BoxFit.cover),
+                              ),
+                              10.height,
+                              Text(
+                                e.name,
+                                style: textTheme.labelMedium!.copyWith(
+                                  fontWeight: FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                );
+              },
+            ),
+            20.height,
+            Text(
+              'Recommended for you',
+              style: textTheme.headlineMedium!.copyWith(fontSize: 14.sp),
+            ),
+            15.height,
+            ValueListenableBuilder<String>(
+              valueListenable: _searchQuery,
+              builder: (context, query, _) {
+                final filtered = HomeView._recommendations
+                    .where(
+                      (e) => e.name.toLowerCase().contains(query.toLowerCase()),
+                    )
+                    .toList();
+                if (filtered.isEmpty && query.isNotEmpty) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(
+                      child: Text(
+                        'No recommendations for "$query"',
+                        style: textTheme.labelMedium!.copyWith(
+                          fontWeight: FontWeight.normal,
+                          color: colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: filtered.length,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    final item = filtered[index];
+                    int originalIndex = HomeView._recommendations.indexOf(item);
+                    return GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
                         context.pushNamed(
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
-                            musicList: HomeView._browseByMood,
-                            currentIndex: index,
+                            musicList: HomeView._recommendations,
+                            currentIndex: originalIndex,
                           ),
                         );
                       },
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            height: 100,
-                            width: 100,
-                            clipBehavior: Clip.hardEdge,
-                            decoration: ShapeDecoration(
-                              shape: SmoothRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                smoothness: 1,
-                              ),
-                            ),
-                            child: Image.asset(e.image, fit: BoxFit.cover),
+                      child: Container(
+                        margin: EdgeInsets.only(bottom: 10),
+                        padding: EdgeInsets.all(6),
+                        decoration: ShapeDecoration(
+                          shape: SmoothRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            smoothness: 1,
                           ),
-                          10.height,
-                          Text(
-                            e.name,
-                            style: textTheme.labelMedium!.copyWith(
-                              fontWeight: FontWeight.normal,
+                          shadows: [
+                            BoxShadow(
+                              offset: Offset(0, 39),
+                              color: AppColors.kBlack.withValues(alpha: 0.1),
+                              blurRadius: 148.4,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            20.height,
-            Text(
-              'Recommended for Bella',
-              style: textTheme.headlineMedium!.copyWith(fontSize: 14.sp),
-            ),
-            15.height,
-            ListView.builder(
-              shrinkWrap: true,
-              itemCount: HomeView._recommendations.length,
-              physics: NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    context.pushNamed(
-                      MusicPlayer.name,
-                      extra: MusicPlayerModel(
-                        musicList: HomeView._recommendations,
-                        currentIndex: index,
-                      ),
-                    );
-                  },
-                  child: Container(
-                    margin: EdgeInsets.only(bottom: 10),
-                    padding: EdgeInsets.all(6),
-                    decoration: ShapeDecoration(
-                      shape: SmoothRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        smoothness: 1,
-                      ),
-                      shadows: [
-                        BoxShadow(
-                          offset: Offset(0, 39),
-                          color: AppColors.kBlack.withValues(alpha: 0.1),
-                          blurRadius: 148.4,
+                          ],
+                          color: isDarkMode
+                              ? colorScheme.onSurface.withValues(alpha: 0.07)
+                              : colorScheme.surface,
                         ),
-                      ],
-                      color: isDarkMode
-                          ? colorScheme.onSurface.withValues(alpha: 0.07)
-                          : colorScheme.surface,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          height: 46,
-                          width: 46,
-                          clipBehavior: Clip.hardEdge,
-                          decoration: ShapeDecoration(
-                            shape: SmoothRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              smoothness: 1,
-                            ),
-                          ),
-                          child: Image.asset(
-                            HomeView._recommendations[index].image,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        10.width,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            Text(
-                              HomeView._recommendations[index].name,
-                              style: textTheme.headlineMedium!.copyWith(
-                                fontSize: 12.sp,
+                            Container(
+                              height: 46,
+                              width: 46,
+                              clipBehavior: Clip.hardEdge,
+                              decoration: ShapeDecoration(
+                                shape: SmoothRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  smoothness: 1,
+                                ),
                               ),
+                              child: Image.asset(item.image, fit: BoxFit.cover),
                             ),
-                            3.height,
-                            Text(
-                              'Summer theme  2:45',
-                              style: textTheme.labelMedium!.copyWith(
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.normal,
+                            10.width,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name,
+                                  style: textTheme.headlineMedium!.copyWith(
+                                    fontSize: 12.sp,
+                                  ),
+                                ),
+                                3.height,
+                                Text(
+                                  'Summer theme  2:45',
+                                  style: textTheme.labelMedium!.copyWith(
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Spacer(),
+                            IconButton(
+                              onPressed: () {},
+                              icon: Icon(
+                                Icons.more_vert_rounded,
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ],
                         ),
-                        Spacer(),
-                        IconButton(
-                          onPressed: () {},
-                          icon: Icon(
-                            Icons.more_vert_rounded,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
