@@ -5,18 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
-import 'package:key_change_entertainment/core/helper/app_utils.dart';
-import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
-import 'package:key_change_entertainment/modules/music_player/presentation/modals/upload_image_modal.dart';
 
 class InvisibleSliderThumbShape extends RoundSliderThumbShape {
   const InvisibleSliderThumbShape({super.enabledThumbRadius = 8.0});
@@ -40,7 +37,7 @@ class InvisibleSliderThumbShape extends RoundSliderThumbShape {
   }
 }
 
-class MusicPlayer extends StatelessWidget {
+class MusicPlayer extends StatefulWidget {
   const MusicPlayer.builder(
     BuildContext context,
     GoRouterState state, {
@@ -48,22 +45,39 @@ class MusicPlayer extends StatelessWidget {
     required this.musicPlayer,
   });
   final MusicPlayerModel musicPlayer;
-  static final String path = '/music-player';
+  static final String path = 'music-player';
   static final String name = 'music-player';
+
+  @override
+  State<MusicPlayer> createState() => _MusicPlayerState();
+}
+
+class _MusicPlayerState extends State<MusicPlayer> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.find<MusicPlayerController>().setPlaylist(widget.musicPlayer);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     TextTheme textTheme = Theme.of(context).textTheme;
 
-    return GetBuilder(
-      init: MusicPlayerController(musicPlayer: musicPlayer),
+    return GetBuilder<MusicPlayerController>(
       builder: (controller) {
+        if (controller.currentMusic == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
         return Scaffold(
           body: Stack(
             children: [
               Image.asset(
-                controller.currentMusic.image,
+                controller.currentMusic!.image,
                 fit: BoxFit.fill,
                 height: double.infinity,
                 width: double.infinity,
@@ -107,7 +121,7 @@ class MusicPlayer extends StatelessWidget {
                             onPressed: () {},
                             icon: Icon(
                               Icons.more_vert_rounded,
-                              color: AppColors.kBlack,
+                              color: AppColors.kTransparent,
                             ),
                           ),
                         ],
@@ -121,7 +135,7 @@ class MusicPlayer extends StatelessWidget {
 
                           children: [
                             Hero(
-                              tag: controller.currentMusic.audioPath,
+                              tag: controller.currentMusic!.audioPath,
                               child: Container(
                                 clipBehavior: Clip.hardEdge,
                                 decoration: ShapeDecoration(
@@ -131,7 +145,7 @@ class MusicPlayer extends StatelessWidget {
                                   ),
                                 ),
                                 child: Image.asset(
-                                  controller.currentMusic.image,
+                                  controller.currentMusic!.image,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -140,27 +154,27 @@ class MusicPlayer extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    AppUtils.showAppBottomSheet(
-                                      context: context,
-                                      child: UploadImageModal(),
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 39,
-                                    width: 39,
-                                    margin: EdgeInsets.all(15),
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColors.kWhite,
-                                    ),
-                                    padding: EdgeInsets.all(10),
-                                    child: SvgPicture.asset(
-                                      AppAssets.addPhotoIcon,
-                                    ),
-                                  ),
-                                ),
+                                // GestureDetector(
+                                //   onTap: () {
+                                //     AppUtils.showAppBottomSheet(
+                                //       context: context,
+                                //       child: UploadImageModal(),
+                                //     );
+                                //   },
+                                //   child: Container(
+                                //     height: 39,
+                                //     width: 39,
+                                //     margin: EdgeInsets.all(15),
+                                //     decoration: BoxDecoration(
+                                //       shape: BoxShape.circle,
+                                //       color: AppColors.kWhite,
+                                //     ),
+                                //     padding: EdgeInsets.all(10),
+                                //     child: SvgPicture.asset(
+                                //       AppAssets.addPhotoIcon,
+                                //     ),
+                                //   ),
+                                // ),
                               ],
                             ),
                           ],
@@ -168,15 +182,15 @@ class MusicPlayer extends StatelessWidget {
                       ),
                       40.height,
                       Text(
-                        controller.currentMusic.name,
+                        controller.currentMusic!.name,
                         style: textTheme.headlineMedium!.copyWith(
                           fontSize: 20.sp,
                           color: AppColors.kWhite,
                         ),
                       ),
                       Text(
-                        controller.currentMusic.subTitle ??
-                            controller.currentMusic.name,
+                        controller.currentMusic!.subTitle ??
+                            controller.currentMusic!.name,
                         style: textTheme.labelMedium!.copyWith(
                           color: AppColors.kWhite,
                         ),
@@ -184,7 +198,15 @@ class MusicPlayer extends StatelessWidget {
                       20.height,
                       Row(
                         children: [
-                          SvgPicture.asset(AppAssets.shuffleIcon),
+                          GestureDetector(
+                            onTap: controller.toggleShuffle,
+                            child: SvgPicture.asset(
+                              AppAssets.shuffleIcon,
+                              color: controller.isShuffling
+                                  ? Colors.greenAccent
+                                  : AppColors.kWhite,
+                            ),
+                          ),
                           Spacer(),
                           Opacity(
                             opacity:
@@ -344,44 +366,44 @@ class MusicPlayer extends StatelessWidget {
                       20.height,
                       Row(
                         children: [
-                          actionButton(
-                            title: 'Share',
-                            icon: AppAssets.shareIcon,
-                            onTap: () {
-                              AppToaster.showToast(
-                                'ALPHA BUILD',
-                                subTitle:
-                                    'Alpha build don\'t include functionality',
-                                type: ToastificationType.info,
-                              );
-                            },
-                          ),
-                          10.width,
-                          actionButton(
-                            title: 'Add to favorite',
-                            icon: AppAssets.favoriteIcon,
-                            onTap: () {
-                              AppToaster.showToast(
-                                'ALPHA BUILD',
-                                subTitle:
-                                    'Alpha build don\'t include functionality',
-                                type: ToastificationType.info,
-                              );
-                            },
-                          ),
-                          10.width,
-                          actionButton(
-                            title: 'Save',
-                            icon: AppAssets.saveIcon,
-                            onTap: () {
-                              AppToaster.showToast(
-                                'ALPHA BUILD',
-                                subTitle:
-                                    'Alpha build don\'t include functionality',
-                                type: ToastificationType.info,
-                              );
-                            },
-                          ),
+                          // actionButton(
+                          //   title: 'Share',
+                          //   icon: AppAssets.shareIcon,
+                          //   onTap: () {
+                          //     AppToaster.showToast(
+                          //       'ALPHA BUILD',
+                          //       subTitle:
+                          //           'Alpha build don\'t include functionality',
+                          //       type: ToastificationType.info,
+                          //     );
+                          //   },
+                          // ),
+                          // 10.width,
+                          // actionButton(
+                          //   title: 'Add to favorite',
+                          //   icon: AppAssets.favoriteIcon,
+                          //   onTap: () {
+                          //     AppToaster.showToast(
+                          //       'ALPHA BUILD',
+                          //       subTitle:
+                          //           'Alpha build don\'t include functionality',
+                          //       type: ToastificationType.info,
+                          //     );
+                          //   },
+                          // ),
+                          // 10.width,
+                          // actionButton(
+                          //   title: 'Save',
+                          //   icon: AppAssets.saveIcon,
+                          //   onTap: () {
+                          //     AppToaster.showToast(
+                          //       'ALPHA BUILD',
+                          //       subTitle:
+                          //           'Alpha build don\'t include functionality',
+                          //       type: ToastificationType.info,
+                          //     );
+                          //   },
+                          // ),
                         ],
                       ),
                     ],

@@ -10,17 +10,39 @@ import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/dashboard/presentation/widgets/product_sheet.dart';
 
-class DashboardView extends StatelessWidget {
+import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
+
+import 'package:key_change_entertainment/modules/music_player/presentation/widgets/mini_player.dart';
+
+class DashboardView extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
   const DashboardView({super.key, required this.navigationShell});
+
+  @override
+  State<DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<DashboardView> {
   static final List<String> _pageIcons = ['home', 'music', 'photo', 'setting'];
+
+  @override
+  void initState() {
+    super.initState();
+    Get.put(MusicPlayerController(), permanent: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     bool isDarkMode = Get.find<ThemeManager>().isDarkMode;
 
     return Scaffold(
-      body: BgWidget(child: navigationShell),
+      body: Stack(
+        children: [
+          BgWidget(child: widget.navigationShell),
+          Positioned(left: 0, right: 0, bottom: 0, child: const MiniPlayer()),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         child: Container(
           decoration: BoxDecoration(
@@ -68,7 +90,7 @@ class DashboardView extends StatelessWidget {
                       return GestureDetector(
                         onTap: () {
                           HapticFeedback.lightImpact();
-                          navigationShell.goBranch(branchIndex);
+                          widget.navigationShell.goBranch(branchIndex);
                         },
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -77,7 +99,8 @@ class DashboardView extends StatelessWidget {
                               duration: Duration(milliseconds: 250),
                               decoration: BoxDecoration(
                                 color:
-                                    branchIndex == navigationShell.currentIndex
+                                    branchIndex ==
+                                        widget.navigationShell.currentIndex
                                     ? colorScheme.onSurface
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
@@ -87,7 +110,7 @@ class DashboardView extends StatelessWidget {
                             ),
                             20.height,
                             SvgPicture.asset(
-                              'assets/icons/${_pageIcons[branchIndex]}_${branchIndex == navigationShell.currentIndex ? 'filled' : 'outlined'}.svg',
+                              'assets/icons/${_pageIcons[branchIndex]}_${branchIndex == widget.navigationShell.currentIndex ? 'filled' : 'outlined'}.svg',
                               color: colorScheme.onSurface,
                             ),
                           ],

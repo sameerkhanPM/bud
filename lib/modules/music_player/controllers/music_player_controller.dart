@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,13 +6,15 @@ import 'package:key_change_entertainment/modules/music_player/models/music_playe
 
 class MusicPlayerController extends GetxController
     with GetTickerProviderStateMixin {
-  final MusicPlayerModel musicPlayer;
-  MusicPlayerController({required this.musicPlayer});
-  late final AudioPlayer player;
+  MusicPlayerModel? musicPlayer;
+
+  AudioPlayer? _player;
+  AudioPlayer get player => _player ??= AudioPlayer();
+
   late final AnimationController animationController;
 
   int currentIndex = 0;
-  late MusicModel currentMusic;
+  MusicModel? currentMusic;
 
   Duration totalDuration = Duration.zero;
   Duration currentPosition = Duration.zero;
@@ -22,31 +22,24 @@ class MusicPlayerController extends GetxController
   bool isPlaying = false;
   bool isLooping = false;
   bool isLoading = false;
+  bool isShuffling = false;
+
+  void toggleShuffle() {
+    isShuffling = !isShuffling;
+    update();
+  }
 
   @override
-  Future<void> onInit() async {
+  void onInit() {
     super.onInit();
-
     animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+    _setupPlayerListeners();
+  }
 
-    currentIndex = musicPlayer.currentIndex;
-    currentMusic = musicPlayer.musicList[currentIndex];
-    Source musicSource;
-    switch (currentMusic.source) {
-      case AudioSource.asset:
-        musicSource = AssetSource(currentMusic.audioPath);
-      case AudioSource.network:
-        musicSource = UrlSource(currentMusic.audioPath);
-      default:
-        musicSource = UrlSource(currentMusic.audioPath);
-    }
-    log('AUDIO LOADING');
-    isLoading = true;
-    player = AudioPlayer();
-
+  void _setupPlayerListeners() {
     // Update total duration
     player.onDurationChanged.listen((duration) {
       totalDuration = duration;
@@ -68,18 +61,36 @@ class MusicPlayerController extends GetxController
     });
 
     player.onPlayerComplete.listen((_) {
-      // Only reset position and state if not looping
-      // When looping, the audio will restart automatically and position will update naturally
       if (!isLooping) {
-        currentPosition = Duration.zero;
-        isPlaying = false;
-        animationController.reverse(); // show PLAY button again
-        update();
+        if (canGoNext() || isShuffling) {
+          playNext();
+        } else {
+          currentPosition = Duration.zero;
+          isPlaying = false;
+          animationController.reverse();
+          update();
+        }
       }
     });
+  }
 
-    await player.setSource(musicSource);
-    update();
+  Future<void> setPlaylist(MusicPlayerModel model) async {
+    // Check if we're already playing this exact song from this playlist
+    // OR if we're already playing what the model requests at its currentIndex
+    if (musicPlayer != null &&
+        currentMusic != null &&
+        model.musicList[model.currentIndex].audioPath ==
+            currentMusic!.audioPath) {
+      // Just update the list reference and internal index, but don't reload
+      musicPlayer = model.copyWith(currentIndex: model.currentIndex);
+      currentIndex = model.currentIndex;
+      update();
+      return;
+    }
+
+    musicPlayer = model;
+    currentIndex = model.currentIndex;
+    await _loadMusic();
   }
 
   void toggleAudioPlayPause() async {
@@ -104,7 +115,8 @@ class MusicPlayerController extends GetxController
   }
 
   bool canGoNext() {
-    return currentIndex < musicPlayer.musicList.length - 1;
+    if (musicPlayer == null) return false;
+    return currentIndex < musicPlayer!.musicList.length - 1;
   }
 
   bool canGoPrevious() {
@@ -112,9 +124,19 @@ class MusicPlayerController extends GetxController
   }
 
   Future<void> playNext() async {
-    if (!canGoNext()) return;
-
-    currentIndex++;
+    if (isShuffling && musicPlayer != null) {
+      final List<int> indexes = List.generate(
+        musicPlayer!.musicList.length,
+        (index) => index,
+      );
+      indexes.remove(currentIndex);
+      if (indexes.isNotEmpty) {
+        currentIndex = (indexes..shuffle()).first;
+      }
+    } else {
+      if (!canGoNext()) return;
+      currentIndex++;
+    }
     await _loadMusic();
   }
 
@@ -126,32 +148,33 @@ class MusicPlayerController extends GetxController
   }
 
   Future<void> _loadMusic() async {
+    if (musicPlayer == null) return;
+
     isLoading = true;
     currentPosition = Duration.zero;
     totalDuration = Duration.zero;
     update();
 
-    currentMusic = musicPlayer.musicList[currentIndex];
+    currentIndex = currentIndex.clamp(0, musicPlayer!.musicList.length - 1);
+    musicPlayer = musicPlayer!.copyWith(currentIndex: currentIndex);
+    currentMusic = musicPlayer!.musicList[currentIndex];
     Source musicSource;
-    switch (currentMusic.source) {
+    switch (currentMusic!.source) {
       case AudioSource.asset:
-        musicSource = AssetSource(currentMusic.audioPath);
+        musicSource = AssetSource(currentMusic!.audioPath);
         break;
       case AudioSource.network:
-        musicSource = UrlSource(currentMusic.audioPath);
+        musicSource = UrlSource(currentMusic!.audioPath);
         break;
       default:
-        musicSource = UrlSource(currentMusic.audioPath);
+        musicSource = UrlSource(currentMusic!.audioPath);
     }
 
     await player.stop();
     await player.setSource(musicSource);
 
-    // If it was playing, resume playback after source is set
-    // The duration will be updated by the listener
-    if (isPlaying) {
-      await player.resume();
-    }
+    // Always start playing when skip/next is triggered or auto-playing
+    await player.resume();
   }
 
   String formatTime(Duration d) {

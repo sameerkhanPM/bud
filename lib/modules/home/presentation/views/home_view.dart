@@ -419,7 +419,7 @@ class _HomeViewState extends State<HomeView> {
                                 ),
                                 3.height,
                                 Text(
-                                  'Summer theme  2:45',
+                                  '00:40',
                                   style: textTheme.labelMedium!.copyWith(
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.normal,
