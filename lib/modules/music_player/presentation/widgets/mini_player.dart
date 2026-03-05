@@ -136,6 +136,15 @@ class MiniPlayer extends StatelessWidget {
                             size: 24,
                           ),
                         ),
+                        IconButton(
+                          onPressed: controller.stopAndClosePlayer,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: AppColors.kWhite.withValues(alpha: 0.7),
+                            size: 20,
+                          ),
+                        ),
                       ],
                     ),
                   ],

@@ -182,6 +182,17 @@ class MusicPlayerController extends GetxController
     return "${twoDigits(d.inMinutes)}:${twoDigits(d.inSeconds.remainder(60))}";
   }
 
+  void stopAndClosePlayer() async {
+    await player.stop();
+    musicPlayer = null;
+    currentMusic = null;
+    currentIndex = 0;
+    currentPosition = Duration.zero;
+    totalDuration = Duration.zero;
+    isPlaying = false;
+    update();
+  }
+
   Duration get remainingTime {
     if (totalDuration.inMilliseconds == 0) {
       return Duration.zero;
