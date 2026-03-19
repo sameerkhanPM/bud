@@ -27,54 +27,90 @@ class HomeView extends StatefulWidget {
 
   static const List<MusicModel> _browseByMood = [
     MusicModel(
+      audioPath: 'music/chance_of_rain.wav',
+      source: AudioSource.asset,
+      name: 'Summer Raining',
+      image: 'assets/images/chance_of_rain.png',
+    ),
+    MusicModel(
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
-      name: 'Snow Daze',
+      name: 'Winter Snow',
       image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: "music/astro's_dream.wav",
+      source: AudioSource.asset,
+      name: 'Forest Raining',
+      image: "assets/images/astro's_dream.png",
+    ),
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Rainy Window',
+      image: 'assets/images/snow_daze.jpg',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
-      name: 'Curiosity',
+      name: 'Seaside Sunset',
       image: 'assets/images/dummy_image_3.png',
-    ),
-    MusicModel(
-      audioPath: 'music/austin\'s_revenge.wav',
-      source: AudioSource.asset,
-      name: 'Austin\'s Revenge',
-      image: 'assets/images/dummy_image_4.png',
     ),
     MusicModel(
       audioPath: 'music/ladybird.wav',
       source: AudioSource.asset,
-      name: 'Ladybird',
+      name: 'Morning Meadow',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/austin\'s_revenge.wav',
+      source: AudioSource.asset,
+      name: 'Peaceful Forest',
       image: 'assets/images/dummy_image_4.png',
     ),
   ];
 
   static const List<MusicModel> _recommendations = [
     MusicModel(
+      audioPath: 'music/chance_of_rain.wav',
+      source: AudioSource.asset,
+      name: 'Chance of Rain',
+      image: 'assets/images/chance_of_rain.png',
+    ),
+    MusicModel(
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
-      name: 'Snow Daze',
+      name: 'Forest Raining',
       image: 'assets/images/dummy_image_1.png',
+    ),
+    MusicModel(
+      audioPath: "music/astro's_dream.wav",
+      source: AudioSource.asset,
+      name: 'Forest Raining',
+      image: "assets/images/astro's_dream.png",
+    ),
+    MusicModel(
+      audioPath: 'music/snow_daze.wav',
+      source: AudioSource.asset,
+      name: 'Rainy Window',
+      image: 'assets/images/snow_daze.jpg',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
-      name: 'Curiosity',
+      name: 'Seaside Sunset',
       image: 'assets/images/dummy_image_3.png',
-    ),
-    MusicModel(
-      audioPath: 'music/austin\'s_revenge.wav',
-      source: AudioSource.asset,
-      name: 'Austin\'s Revenge',
-      image: 'assets/images/dummy_image_4.png',
     ),
     MusicModel(
       audioPath: 'music/ladybird.wav',
       source: AudioSource.asset,
-      name: 'Ladybird',
+      name: 'Morning Meadow',
+      image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/austin\'s_revenge.wav',
+      source: AudioSource.asset,
+      name: 'Peaceful Forest',
       image: 'assets/images/dummy_image_4.png',
     ),
   ];
