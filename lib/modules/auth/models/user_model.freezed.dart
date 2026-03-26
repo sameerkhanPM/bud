@@ -26,6 +26,7 @@ mixin _$UserModel {
   String get email => throw _privateConstructorUsedError;
   String? get subscriptionPlan => throw _privateConstructorUsedError;
   DateTime? get subscriptionStartDate => throw _privateConstructorUsedError;
+  DateTime? get subscriptionEndDate => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -50,6 +51,7 @@ abstract class $UserModelCopyWith<$Res> {
     String email,
     String? subscriptionPlan,
     DateTime? subscriptionStartDate,
+    DateTime? subscriptionEndDate,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -75,6 +77,7 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
     Object? email = null,
     Object? subscriptionPlan = freezed,
     Object? subscriptionStartDate = freezed,
+    Object? subscriptionEndDate = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -99,6 +102,10 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
             subscriptionStartDate: freezed == subscriptionStartDate
                 ? _value.subscriptionStartDate
                 : subscriptionStartDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            subscriptionEndDate: freezed == subscriptionEndDate
+                ? _value.subscriptionEndDate
+                : subscriptionEndDate // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
@@ -129,6 +136,7 @@ abstract class _$$UserModelImplCopyWith<$Res>
     String email,
     String? subscriptionPlan,
     DateTime? subscriptionStartDate,
+    DateTime? subscriptionEndDate,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -153,6 +161,7 @@ class __$$UserModelImplCopyWithImpl<$Res>
     Object? email = null,
     Object? subscriptionPlan = freezed,
     Object? subscriptionStartDate = freezed,
+    Object? subscriptionEndDate = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -178,6 +187,10 @@ class __$$UserModelImplCopyWithImpl<$Res>
             ? _value.subscriptionStartDate
             : subscriptionStartDate // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        subscriptionEndDate: freezed == subscriptionEndDate
+            ? _value.subscriptionEndDate
+            : subscriptionEndDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -200,6 +213,7 @@ class _$UserModelImpl implements _UserModel {
     required this.email,
     this.subscriptionPlan,
     this.subscriptionStartDate,
+    this.subscriptionEndDate,
     this.createdAt,
     this.updatedAt,
   });
@@ -218,13 +232,15 @@ class _$UserModelImpl implements _UserModel {
   @override
   final DateTime? subscriptionStartDate;
   @override
+  final DateTime? subscriptionEndDate;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'UserModel(id: $id, fullName: $fullName, email: $email, subscriptionPlan: $subscriptionPlan, subscriptionStartDate: $subscriptionStartDate, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserModel(id: $id, fullName: $fullName, email: $email, subscriptionPlan: $subscriptionPlan, subscriptionStartDate: $subscriptionStartDate, subscriptionEndDate: $subscriptionEndDate, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -240,6 +256,8 @@ class _$UserModelImpl implements _UserModel {
                 other.subscriptionPlan == subscriptionPlan) &&
             (identical(other.subscriptionStartDate, subscriptionStartDate) ||
                 other.subscriptionStartDate == subscriptionStartDate) &&
+            (identical(other.subscriptionEndDate, subscriptionEndDate) ||
+                other.subscriptionEndDate == subscriptionEndDate) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -255,6 +273,7 @@ class _$UserModelImpl implements _UserModel {
     email,
     subscriptionPlan,
     subscriptionStartDate,
+    subscriptionEndDate,
     createdAt,
     updatedAt,
   );
@@ -280,6 +299,7 @@ abstract class _UserModel implements UserModel {
     required final String email,
     final String? subscriptionPlan,
     final DateTime? subscriptionStartDate,
+    final DateTime? subscriptionEndDate,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$UserModelImpl;
@@ -297,6 +317,8 @@ abstract class _UserModel implements UserModel {
   String? get subscriptionPlan;
   @override
   DateTime? get subscriptionStartDate;
+  @override
+  DateTime? get subscriptionEndDate;
   @override
   DateTime? get createdAt;
   @override

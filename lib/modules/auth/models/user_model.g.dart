@@ -15,6 +15,9 @@ _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
       subscriptionStartDate: json['subscriptionStartDate'] == null
           ? null
           : DateTime.parse(json['subscriptionStartDate'] as String),
+      subscriptionEndDate: json['subscriptionEndDate'] == null
+          ? null
+          : DateTime.parse(json['subscriptionEndDate'] as String),
       createdAt: json['createdAt'] == null
           ? null
           : DateTime.parse(json['createdAt'] as String),
@@ -31,6 +34,7 @@ Map<String, dynamic> _$$UserModelImplToJson(
   'email': instance.email,
   'subscriptionPlan': instance.subscriptionPlan,
   'subscriptionStartDate': instance.subscriptionStartDate?.toIso8601String(),
+  'subscriptionEndDate': instance.subscriptionEndDate?.toIso8601String(),
   'createdAt': instance.createdAt?.toIso8601String(),
   'updatedAt': instance.updatedAt?.toIso8601String(),
 };

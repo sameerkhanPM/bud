@@ -110,9 +110,24 @@ class SubscriptionController extends GetxController {
         final userId = FirebaseAuth.instance.currentUser?.uid;
         if (userId == null) throw 'User not logged in';
 
+        final startDate = DateTime.now();
+        DateTime endDate;
+        switch (_planType) {
+          case PlanType.silver:
+            endDate = startDate.add(const Duration(days: 30));
+            break;
+          case PlanType.gold:
+            endDate = startDate.add(const Duration(days: 90));
+            break;
+          case PlanType.platinum:
+            endDate = startDate.add(const Duration(days: 365));
+            break;
+        }
+
         await FirebaseFirestore.instance.collection('users').doc(userId).set({
           'subscriptionPlan': _planType.name,
-          'subscriptionStartDate': DateTime.now().toIso8601String(),
+          'subscriptionStartDate': startDate.toIso8601String(),
+          'subscriptionEndDate': endDate.toIso8601String(),
         }, SetOptions(merge: true));
       },
       onError: (error, stackTrace) {

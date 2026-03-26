@@ -9,6 +9,7 @@ import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/modals/theme_mode_modal.dart';
+import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:key_change_entertainment/core/database/database.dart';
@@ -30,6 +31,17 @@ class SignUpController extends GetxController {
     update();
   }
 
+  bool _isSubscriptionActive(UserModel? user) {
+    if (user == null) return false;
+    if (user.subscriptionPlan == null || user.subscriptionPlan!.isEmpty) {
+      return false;
+    }
+    if (user.subscriptionEndDate == null) {
+      return true; // Legacy subscriptions without end date
+    }
+    return user.subscriptionEndDate!.isAfter(DateTime.now());
+  }
+
   Future<void> socialLogin() async {
     UserCredential? userCredential;
     await NetworkCall.networkCall(
@@ -46,9 +58,7 @@ class SignUpController extends GetxController {
           final user = await Database.instance.getUserById(
             userCredential!.user!.uid,
           );
-          if (user != null &&
-              user.subscriptionPlan != null &&
-              user.subscriptionPlan!.isNotEmpty) {
+          if (_isSubscriptionActive(user)) {
             R.router.goNamed(HomeView.name);
             return;
           }

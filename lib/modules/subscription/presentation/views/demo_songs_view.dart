@@ -29,19 +29,19 @@ class DemoSongsView extends StatelessWidget {
       audioPath: 'music/snow_daze.wav',
       source: AudioSource.asset,
       name: 'Snow Daze',
-      image: 'assets/images/dummy_image_1.png',
+      image: 'assets/images/snow_daze_cover.jpeg',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
       name: 'Curiosity',
-      image: 'assets/images/dummy_image_3.png',
+      image: 'assets/images/curiosity_cover.jpeg',
     ),
     MusicModel(
       audioPath: 'music/austin\'s_revenge.wav',
       source: AudioSource.asset,
       name: 'Austin\'s Revenge',
-      image: 'assets/images/dummy_image_4.png',
+      image: 'assets/images/dummy_image_5.png',
     ),
     MusicModel(
       audioPath: 'music/ladybird.wav',
@@ -142,7 +142,7 @@ class DemoSongsView extends StatelessWidget {
                                   ),
                                 ),
                                 child: Image.asset(
-                                  'assets/images/dummy_image_${index + 1}.png',
+                                  _songs[index].image,
                                   fit: BoxFit.cover,
                                 ),
                               ),

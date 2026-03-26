@@ -25,6 +25,17 @@ class SignInController extends GetxController {
   bool _isResetLinkSent = false;
   bool get isResetLinkSent => _isResetLinkSent;
 
+  bool _isSubscriptionActive(UserModel? user) {
+    if (user == null) return false;
+    if (user.subscriptionPlan == null || user.subscriptionPlan!.isEmpty) {
+      return false;
+    }
+    if (user.subscriptionEndDate == null) {
+      return true; // Legacy subscriptions without end date
+    }
+    return user.subscriptionEndDate!.isAfter(DateTime.now());
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -79,9 +90,7 @@ class SignInController extends GetxController {
           final user = await Database.instance.getUserById(
             userCredential!.user!.uid,
           );
-          if (user != null &&
-              user.subscriptionPlan != null &&
-              user.subscriptionPlan!.isNotEmpty) {
+          if (_isSubscriptionActive(user)) {
             R.router.goNamed(HomeView.name);
             return;
           }
@@ -141,8 +150,7 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
         );
-        if (user.subscriptionPlan != null &&
-            user.subscriptionPlan!.isNotEmpty) {
+        if (_isSubscriptionActive(user)) {
           R.router.goNamed(HomeView.name);
         } else {
           R.router.goNamed(SubscriptionView.name);

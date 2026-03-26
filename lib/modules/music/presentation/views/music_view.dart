@@ -138,7 +138,7 @@ class _MusicViewState extends State<MusicView> {
                                 source: AudioSource.asset,
                                 name: 'Snow Daze',
                                 subTitle: 'Lofi Girl',
-                                image: 'assets/images/sunset_image.png',
+                                image: 'assets/images/snow_daze_cover.jpeg',
                               ),
                             ],
                             currentIndex: 0,
@@ -161,7 +161,7 @@ class _MusicViewState extends State<MusicView> {
                                 ),
                               ),
                               child: Image.asset(
-                                'assets/images/sunset_image.png',
+                                'assets/images/snow_daze_cover.jpeg',
                                 fit: BoxFit.cover,
                               ),
                             ),

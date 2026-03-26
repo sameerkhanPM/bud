@@ -14,21 +14,21 @@ class MusicController extends GetxController {
       source: AudioSource.asset,
       name: 'Snow Daze',
       subTitle: 'Lofi Girl',
-      image: 'assets/images/dummy_image_1.png',
+      image: 'assets/images/snow_daze_cover.jpeg',
     ),
     MusicModel(
       audioPath: 'music/curiosity.wav',
       source: AudioSource.asset,
       name: 'Curiosity',
       subTitle: 'Moonlight',
-      image: 'assets/images/dummy_image_3.png',
+      image: 'assets/images/curiosity_cover.jpeg',
     ),
     MusicModel(
       audioPath: 'music/austin\'s_revenge.wav',
       source: AudioSource.asset,
       name: 'Austin\'s Revenge',
       subTitle: 'The Revengers',
-      image: 'assets/images/dummy_image_4.png',
+      image: 'assets/images/dummy_image_5.png',
     ),
     MusicModel(
       audioPath: 'music/ladybird.wav',
@@ -36,6 +36,13 @@ class MusicController extends GetxController {
       name: 'Ladybird',
       subTitle: 'Nature Symphony',
       image: 'assets/images/dummy_image_4.png',
+    ),
+    MusicModel(
+      audioPath: 'music/Long walk In Autumn.wav',
+      source: AudioSource.asset,
+      name: 'Long Walk In Autumn',
+      subTitle: 'Autumn Vibes',
+      image: 'assets/images/long_walk_cover.png',
     ),
   ];
 

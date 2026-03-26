@@ -11,6 +11,7 @@ class UserModel with _$UserModel {
     required String email,
     String? subscriptionPlan,
     DateTime? subscriptionStartDate,
+    DateTime? subscriptionEndDate,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _UserModel;
