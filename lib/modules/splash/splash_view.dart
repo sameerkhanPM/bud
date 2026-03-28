@@ -5,10 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
+import 'package:key_change_entertainment/core/database/database.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
+import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView.builder(
@@ -73,14 +78,40 @@ class SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       bool isLoggedIn = await AuthService.instance.isLoggedInAsync;
       if (!mounted) return;
 
-      setState(() {
-        if (isLoggedIn) {
-          context.goNamed(HomeView.name);
-        } else {
-          context.goNamed(SignInView.name);
-        }
-      });
+      if (!isLoggedIn) {
+        context.goNamed(SignInView.name);
+        return;
+      }
+
+      if (AppConstants.testBuild) {
+        context.goNamed(HomeView.name);
+        return;
+      }
+
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      UserModel? user;
+      if (uid != null) {
+        user = await Database.instance.getUserById(uid);
+      }
+
+      if (!mounted) return;
+
+      final bool hasActiveSubscription = _isSubscriptionActive(user);
+      if (hasActiveSubscription) {
+        context.goNamed(HomeView.name);
+      } else {
+        context.goNamed(SubscriptionView.name);
+      }
     });
+  }
+
+  bool _isSubscriptionActive(UserModel? user) {
+    if (user == null) return false;
+    if (user.subscriptionPlan == null || user.subscriptionPlan!.isEmpty) {
+      return false;
+    }
+    if (user.subscriptionEndDate == null) return true;
+    return user.subscriptionEndDate!.isAfter(DateTime.now());
   }
 
   @override

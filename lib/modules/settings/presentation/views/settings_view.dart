@@ -1,4 +1,6 @@
 import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,13 +13,16 @@ import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/primary_button.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
+import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
+import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/account_information.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/appearance_and_personalization.dart';
 import 'package:key_change_entertainment/modules/settings/presentation/views/change_password.dart';
@@ -86,6 +91,19 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<String> _searchQuery = ValueNotifier('');
+
+  Future<void> _clearSubscriptionFromFirestore() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final doc = FirebaseFirestore.instance.collection('users').doc(uid);
+    final snapshot = await doc.get();
+    if (!snapshot.exists) return;
+    await doc.update({
+      'subscriptionPlan': FieldValue.delete(),
+      'subscriptionStartDate': FieldValue.delete(),
+      'subscriptionEndDate': FieldValue.delete(),
+    });
+  }
 
   @override
   void dispose() {
@@ -247,6 +265,109 @@ class _SettingsViewState extends State<SettingsView> {
                             },
                           ),
                         ),
+                      if (AppConstants.testBuild) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: 15,
+                            right: 15,
+                            top: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.bug_report_rounded,
+                                size: 14,
+                                color: colorScheme.onSurface.withValues(alpha: 0.4),
+                              ),
+                              6.width,
+                              Text(
+                                'Test Mode',
+                                style: textTheme.labelMedium!.copyWith(
+                                  fontSize: 11.sp,
+                                  color: colorScheme.onSurface.withValues(alpha: 0.4),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        8.height,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: PrimaryButton(
+                                  labelText: 'Cancel Subscription',
+                                  onPressed: () {
+                                    NetworkCall.networkCall(
+                                      future: () async {
+                                        await _clearSubscriptionFromFirestore();
+                                      },
+                                      onError: (error, stackTrace) {
+                                        AppToaster.showToast(
+                                          'Error',
+                                          subTitle: error.toString(),
+                                          type: ToastificationType.error,
+                                        );
+                                        log(error.toString(), stackTrace: stackTrace);
+                                      },
+                                      onComplete: (_) {
+                                        AppToaster.showToast(
+                                          'Subscription Cancelled',
+                                          subTitle: 'Subscription data cleared',
+                                          type: ToastificationType.warning,
+                                        );
+                                        context.goNamed(SubscriptionView.name);
+                                      },
+                                    );
+                                  },
+                                  isExpanded: true,
+                                  backgroundColor: colorScheme.onSurface.withValues(alpha: 0.1),
+                                  labelColor: colorScheme.onSurface,
+                                  borderColor: colorScheme.onSurface.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              10.width,
+                              Expanded(
+                                child: PrimaryButton(
+                                  labelText: 'Revoke & Logout',
+                                  onPressed: () {
+                                    NetworkCall.networkCall(
+                                      future: () async {
+                                        await _clearSubscriptionFromFirestore();
+                                        await CacheManager.instance.clearAllData();
+                                        await AuthService.instance.signOut();
+                                      },
+                                      onError: (error, stackTrace) {
+                                        AppToaster.showToast(
+                                          'Error',
+                                          subTitle: error.toString(),
+                                          type: ToastificationType.error,
+                                        );
+                                        log(error.toString(), stackTrace: stackTrace);
+                                      },
+                                      onComplete: (_) {
+                                        AppToaster.showToast(
+                                          'Revoked & Logged Out',
+                                          subTitle: 'Subscription revoked and signed out',
+                                          type: ToastificationType.warning,
+                                        );
+                                        context.goNamed(SignInView.name);
+                                      },
+                                    );
+                                  },
+                                  isExpanded: true,
+                                  backgroundColor: colorScheme.error.withValues(alpha: 0.15),
+                                  labelColor: colorScheme.error,
+                                  borderColor: colorScheme.error.withValues(alpha: 0.3),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        12.height,
+                      ],
                       Padding(
                         padding: const EdgeInsets.only(
                           left: 15,

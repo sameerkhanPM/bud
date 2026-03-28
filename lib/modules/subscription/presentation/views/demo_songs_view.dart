@@ -12,6 +12,7 @@ import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
 import 'package:key_change_entertainment/modules/home/presentation/widgets/theme_mode_switch.dart';
+import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
@@ -105,7 +106,7 @@ class DemoSongsView extends StatelessWidget {
                             musicList: _songs,
                             currentIndex: index,
                           ),
-                        );
+                        ).then((_) => Get.find<MusicPlayerController>().stopAndClosePlayer());
                       },
                       child: Container(
                         margin: EdgeInsets.only(bottom: 10),
@@ -180,7 +181,16 @@ class DemoSongsView extends StatelessWidget {
                             ),
                             Spacer(),
                             IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                HapticFeedback.lightImpact();
+                                context.pushNamed(
+                                  MusicPlayer.name,
+                                  extra: MusicPlayerModel(
+                                    musicList: _songs,
+                                    currentIndex: index,
+                                  ),
+                                ).then((_) => Get.find<MusicPlayerController>().stopAndClosePlayer());
+                              },
                               icon: Icon(
                                 Icons.play_arrow_rounded,
                                 color: colorScheme.onSurface,

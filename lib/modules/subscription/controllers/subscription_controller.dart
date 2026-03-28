@@ -95,11 +95,13 @@ class SubscriptionController extends GetxController {
         productId = IAPService.platinumPlanId;
         break;
     }
-    // await IAPService.instance.buyProduct(productId);
     if (AppConstants.testBuild) {
-      R.router.goNamed(HomeView.name);
+      await _startSubscriptionOnDB(onComplete: () {
+        R.router.goNamed(HomeView.name);
+      });
       return;
     }
+    await IAPService.instance.buyProduct(productId);
   }
 
   Future<void> _startSubscriptionOnDB({

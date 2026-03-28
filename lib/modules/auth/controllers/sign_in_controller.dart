@@ -90,7 +90,7 @@ class SignInController extends GetxController {
           final user = await Database.instance.getUserById(
             userCredential!.user!.uid,
           );
-          if (_isSubscriptionActive(user)) {
+          if (AppConstants.testBuild || _isSubscriptionActive(user)) {
             R.router.goNamed(HomeView.name);
             return;
           }
@@ -128,9 +128,12 @@ class SignInController extends GetxController {
         );
         await CacheManager.instance.saveData(
           AppConstants.username,
-          user!.fullName,
+          user?.fullName ?? userCredential!.user!.displayName ?? '',
         );
-        await CacheManager.instance.saveData(AppConstants.email, user.email);
+        await CacheManager.instance.saveData(
+          AppConstants.email,
+          user?.email ?? userCredential!.user!.email ?? '',
+        );
 
         if (_isRememberMe) {
           await CacheManager.instance.saveData(
@@ -150,7 +153,7 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
         );
-        if (_isSubscriptionActive(user)) {
+        if (AppConstants.testBuild || _isSubscriptionActive(user)) {
           R.router.goNamed(HomeView.name);
         } else {
           R.router.goNamed(SubscriptionView.name);

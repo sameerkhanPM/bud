@@ -327,6 +327,23 @@ Methods: `getUserById()`, `updateUser()`
 | `gold_plan` | Subscription |
 | `platinum_plan` | Subscription |
 
+### Test Build Flag
+
+`AppConstants.testBuild` (`lib/core/constants/constants.dart`) controls testing mode:
+
+| Value | Behavior |
+|-------|----------|
+| `true` | Bypasses all subscription checks — login routes directly to `/home`, splash skips Firestore lookup, IAP is skipped and subscription saved to DB directly |
+| `false` | Production mode — subscription required, real IAP flow |
+
+**Set to `false` before releasing to production.**
+
+Affected files:
+- `lib/core/constants/constants.dart` — flag definition
+- `lib/modules/splash/splash_view.dart` — splash routing
+- `lib/modules/auth/controllers/sign_in_controller.dart` — post-login routing (email & Google)
+- `lib/modules/subscription/controllers/subscription_controller.dart` — IAP bypass
+
 ## Theming
 
 ### Theme System
@@ -524,6 +541,9 @@ main()
   │
   ├─> Firebase.initializeApp()
   │
+  ├─> MusicPlayerController registered permanently (Get.put)
+  │   └─> Available app-wide, including outside the dashboard shell
+  │
   ├─> IAPService.instance.initialize()
   │   └─> Setup purchase stream listener
   │   └─> Check IAP availability
@@ -533,7 +553,7 @@ main()
       └─> MaterialApp.router with GoRouter config
 ```
 
-**File**: `lib/main.dart:10-17`
+**File**: `lib/main.dart`
 
 ---
 
@@ -551,14 +571,20 @@ SplashView (initial route: /splash)
       ├─> AuthService.instance.isLoggedInAsync
       │   └─> Check FirebaseAuth.authStateChanges()
       │
-      ├─> If logged in:
-      │   └─> context.goNamed(HomeView.name) ──> /home
+      ├─> If NOT logged in:
+      │   └─> context.goNamed(SignInView.name) ──> /sign-in
       │
-      └─> If NOT logged in:
-          └─> context.goNamed(SignInView.name) ──> /sign-in
+      └─> If logged in:
+          │
+          ├─> testBuild == true ──> /home (skip subscription check)
+          │
+          └─> testBuild == false:
+              ├─> Fetch UserModel from Firestore
+              ├─> Has active subscription ──> /home
+              └─> No subscription ──> /subscription
 ```
 
-**File**: `lib/modules/splash/splash_view.dart:72-83`
+**File**: `lib/modules/splash/splash_view.dart`
 
 ---
 
@@ -582,12 +608,14 @@ SignInView
   │   │       └─> FirebaseAuth.signInWithEmailAndPassword()
   │   │
   │   ├─> On success:
-  │   │   ├─> Cache userId, username, email in SharedPreferences
-  │   │   ├─> Save credentials if "Remember Me" checked
-  │   │   └─> Check subscriptionPlan in Firestore
+  │   │   ├─> Cache userId in SharedPreferences
+  │   │   ├─> Fetch UserModel from Firestore (null-safe: falls back to Firebase Auth profile)
+  │   │   ├─> Cache username, email
+  │   │   └─> Save credentials if "Remember Me" checked
   │   │
   │   └─> Navigation decision:
-  │       ├─> Has subscription ──> /home (HomeView)
+  │       ├─> testBuild == true ──> /home
+  │       ├─> Has active subscription ──> /home (HomeView)
   │       └─> No subscription ──> /subscription (SubscriptionView)
 ```
 
@@ -686,6 +714,7 @@ SignInView ──> ForgotPasswordView (/sign-in/forgot-password)
 │    │                   • Limited selection                                    │
 │    │                   • Marked with "Premium" badge                         │
 │    │                   • Full playback available                             │
+│    │                   • Music stops automatically on back press             │
 │    │                                                                         │
 │    └─> Plan Selection ──> Subscribe ──> /home                                │
 │                                                                              │
@@ -918,8 +947,19 @@ SettingsView (/settings)
   ├─> Privacy Policy
   │   └─> App privacy policy
   │
-  └─> FAQ
-      └─> Frequently asked questions
+  ├─> FAQ
+  │   └─> Frequently asked questions
+  │
+  ├─> [Test Mode only] Cancel Subscription
+  │   └─> Clears subscriptionPlan/Start/EndDate from Firestore
+  │       └─> Navigates to /subscription (stays logged in)
+  │
+  ├─> [Test Mode only] Revoke & Logout
+  │   └─> Clears subscription from Firestore + clears cache + signs out
+  │       └─> Navigates to /sign-in
+  │
+  └─> Logout
+      └─> Clears cache + signs out ──> /sign-in
 ```
 
 **File**: `lib/modules/settings/presentation/views/settings_view.dart`

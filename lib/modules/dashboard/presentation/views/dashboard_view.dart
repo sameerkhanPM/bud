@@ -28,7 +28,6 @@ class _DashboardViewState extends State<DashboardView> {
   @override
   void initState() {
     super.initState();
-    Get.put(MusicPlayerController(), permanent: true);
   }
 
   @override
