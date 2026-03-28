@@ -907,6 +907,12 @@ HomeView (/home)
   ├─> Load user greeting from cache
   │   └─> "Good Morning/Afternoon/Evening/Night {name}"
   │
+  ├─> Load durations asynchronously (_loadDurations)
+  │   ├─> For each unique audioPath in Recommendations list
+  │   ├─> AudioPlayer().setSourceAsset(path) + getDuration()
+  │   ├─> Dispose player immediately (no playback)
+  │   └─> setState to update displayed duration (shows "--:--" until loaded)
+  │
   ├─> Search functionality
   │   └─> Filters "Browse by Mood" and "Recommended" lists
   │
@@ -917,6 +923,7 @@ HomeView (/home)
   │   └─> Tap ──> Opens MusicPlayer with full list
   │
   └─> Recommended for You (vertical list)
+      ├─> Shows real duration per track (loaded async on init)
       └─> Tap ──> Opens MusicPlayer with full list
 ```
 

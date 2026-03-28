@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -123,6 +124,8 @@ class _HomeViewState extends State<HomeView> {
   final ValueNotifier<String> _fullName = ValueNotifier('');
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<String> _searchQuery = ValueNotifier('');
+  final Map<String, Duration> _durations = {};
+
   @override
   void initState() {
     super.initState();
@@ -130,6 +133,34 @@ class _HomeViewState extends State<HomeView> {
       String? name = await CacheManager.instance.getData(AppConstants.username);
       _fullName.value = '${_getGreeting()} ${name ?? 'User'} 👋';
     });
+    _loadDurations();
+  }
+
+  Future<void> _loadDurations() async {
+    final uniquePaths = {
+      ...HomeView._recommendations.map((e) => e.audioPath),
+    };
+    for (final path in uniquePaths) {
+      final player = AudioPlayer();
+      try {
+        await player.setSourceAsset(path);
+        final duration = await player.getDuration();
+        if (duration != null && mounted) {
+          setState(() => _durations[path] = duration);
+        }
+      } catch (_) {
+      } finally {
+        await player.dispose();
+      }
+    }
+  }
+
+  String _formatDuration(String audioPath) {
+    final duration = _durations[audioPath];
+    if (duration == null) return '--:--';
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 
   @override
@@ -455,7 +486,7 @@ class _HomeViewState extends State<HomeView> {
                                 ),
                                 3.height,
                                 Text(
-                                  '00:40',
+                                  _formatDuration(item.audioPath),
                                   style: textTheme.labelMedium!.copyWith(
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.normal,
