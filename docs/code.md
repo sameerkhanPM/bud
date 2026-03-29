@@ -22,6 +22,7 @@
 | Backend/Auth | Firebase (Firebase Auth, Cloud Firestore) |
 | In-App Purchases | in_app_purchase |
 | Audio Playback | audioplayers |
+| Video Playback | video_player |
 | Code Generation | Freezed, json_serializable |
 | UI Utilities | flutter_screenutil, flutter_svg, flutter_staggered_animations |
 | Local Storage | SharedPreferences |
@@ -279,9 +280,11 @@ Controllers are typically registered with `Get.put()` or `Get.lazyPut()` and acc
 
 ### Auth Flow
 
-1. Splash screen checks auth state
-2. Unauthenticated users route to sign-in
-3. Authenticated users route to home via shell router
+1. Splash screen plays video, then checks auth state
+2. Unauthenticated users → `/sign-in`
+3. Authenticated + active subscription → `/home`
+4. Authenticated + no/expired subscription → `/subscription`
+5. After Google sign-in: same subscription check applies — active → `/home`, else → `/subscription`
 
 ### User Model
 
@@ -333,16 +336,16 @@ Methods: `getUserById()`, `updateUser()`
 
 | Value | Behavior |
 |-------|----------|
-| `true` | Bypasses all subscription checks — login routes directly to `/home`, splash skips Firestore lookup, IAP is skipped and subscription saved to DB directly |
+| `true` | Currently only bypasses IAP — subscription saved to DB directly |
 | `false` | Production mode — subscription required, real IAP flow |
 
 **Set to `false` before releasing to production.**
 
+> Note: `testBuild` shortcuts were removed from splash routing and post-login routing. Subscription checks now always run regardless of this flag.
+
 Affected files:
 - `lib/core/constants/constants.dart` — flag definition
-- `lib/modules/splash/splash_view.dart` — splash routing
-- `lib/modules/auth/controllers/sign_in_controller.dart` — post-login routing (email & Google)
-- `lib/modules/subscription/controllers/subscription_controller.dart` — IAP bypass
+- `lib/modules/subscription/controllers/subscription_controller.dart` — IAP bypass only
 
 ## Theming
 
@@ -367,6 +370,7 @@ Custom fonts: Inter and PlusJakartaSans (Regular, Medium, Bold, Light, SemiBold)
 | `cloud_firestore` | Database |
 | `in_app_purchase` | Subscriptions |
 | `audioplayers` | Audio playback |
+| `video_player` | Splash screen video playback |
 | `freezed_annotation` | Immutable models |
 | `flutter_screenutil` | Responsive sizing |
 | `shared_preferences` | Local storage |
@@ -377,12 +381,42 @@ Custom fonts: Inter and PlusJakartaSans (Regular, Medium, Bold, Light, SemiBold)
 
 ```
 assets/
-├── fonts/          # Inter and PlusJakartaSans font families
-├── icons/          # SVG icons for navigation
-├── images/         # App images and backgrounds
-├── music/          # Audio files (.wav)
-└── products/       # Product images for IAP display
+├── fonts/              # Inter and PlusJakartaSans font families
+├── icons/              # SVG icons for navigation
+├── images/             # App images and backgrounds
+├── music/              # Audio files (.wav)
+├── products/           # Product images for IAP display
+└── splash_screen.mp4   # Splash screen video (plays on app launch)
 ```
+
+## Android Configuration
+
+### Package ID
+
+`com.keychangeentertainment.cuddlebuddiesbedtime`
+
+Set in `android/app/build.gradle.kts` as both `namespace` and `applicationId`.
+
+### Signing
+
+The app uses a PKCS12 keystore at `android/app/user.p12`.
+
+Config in `android/key.properties`:
+```
+storeFile=user.p12
+storePassword=android123
+keyAlias=user
+keyPassword=android123
+```
+
+SHA fingerprints (add both in Firebase Console → Project Settings → Android app):
+
+| Type | Fingerprint |
+|------|-------------|
+| SHA-1 | `B3:FD:F9:30:E3:5A:01:A4:D7:84:21:F5:1C:80:3D:A0:F4:D2:E9:1B` |
+| SHA-256 | `F4:6F:6D:B9:08:53:80:BD:5F:DF:C0:00:10:F1:E0:74:3E:AE:44:D8:86:6F:99:66:B5:E9:06:DA:D6:92:74:01` |
+
+> After adding fingerprints in Firebase, re-download `google-services.json` and replace `android/app/google-services.json`.
 
 ## Build & Run
 
@@ -397,10 +431,11 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 
 # Build for production
-flutter build apk        # Android
-flutter build ios        # iOS
-flutter build web        # Web
-flutter build windows    # Windows
+flutter build apk --release          # Android APK
+flutter build appbundle --release    # Android App Bundle (Play Store)
+flutter build ios                    # iOS
+flutter build web                    # Web
+flutter build windows                # Windows
 ```
 
 ## Code Generation

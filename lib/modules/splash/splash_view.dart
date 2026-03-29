@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/database/database.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
 import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
@@ -78,11 +77,6 @@ class SplashViewState extends State<SplashView> {
 
     if (!isLoggedIn) {
       context.goNamed(SignInView.name);
-      return;
-    }
-
-    if (AppConstants.testBuild) {
-      context.goNamed(HomeView.name);
       return;
     }
 

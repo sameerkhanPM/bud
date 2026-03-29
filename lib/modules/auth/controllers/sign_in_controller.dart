@@ -90,7 +90,7 @@ class SignInController extends GetxController {
           final user = await Database.instance.getUserById(
             userCredential!.user!.uid,
           );
-          if (AppConstants.testBuild || _isSubscriptionActive(user)) {
+          if (_isSubscriptionActive(user)) {
             R.router.goNamed(HomeView.name);
             return;
           }

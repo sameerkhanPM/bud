@@ -1,4 +1,4 @@
-package com.example.key_change_entertainment
+package com.keychangeentertainment.cuddlebuddiesbedtime
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -7,26 +7,18 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:724396708536:android:2ac0f2b850c3fd2b80da4d",
+        "mobilesdk_app_id": "1:724396708536:android:cea00bb7115cc8b680da4d",
         "android_client_info": {
-          "package_name": "com.example.key_change_entertainment"
+          "package_name": "com.keychangeentertainment.cuddlebuddiesbedtime"
         }
       },
       "oauth_client": [
         {
-          "client_id": "724396708536-2ehkjiftg7kuot9c0i6mqcqk75kt2lmi.apps.googleusercontent.com",
+          "client_id": "724396708536-tgm3j43dufu455bojm1qk0kcj40cibto.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.key_change_entertainment",
-            "certificate_hash": "6554269f39d14bbb5de487db05e8a04ce679bd8a"
-          }
-        },
-        {
-          "client_id": "724396708536-maq6ip0ilqpk8o1nqtepdue32juf68e6.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.key_change_entertainment",
-            "certificate_hash": "28ab1e0a6da073ca61ad7368bb1f5ea04710bbe6"
+            "package_name": "com.keychangeentertainment.cuddlebuddiesbedtime",
+            "certificate_hash": "b3fdf930e35a01a4d78421f51c803da0f4d2e91b"
           }
         },
         {
