@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:key_change_entertainment/core/components/track_image.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
@@ -76,8 +77,8 @@ class _MusicPlayerState extends State<MusicPlayer> {
         return Scaffold(
           body: Stack(
             children: [
-              Image.asset(
-                controller.currentMusic!.image,
+              TrackImage(
+                image: controller.currentMusic!.image,
                 fit: BoxFit.fill,
                 height: double.infinity,
                 width: double.infinity,
@@ -144,8 +145,8 @@ class _MusicPlayerState extends State<MusicPlayer> {
                                     smoothness: 1,
                                   ),
                                 ),
-                                child: Image.asset(
-                                  controller.currentMusic!.image,
+                                child: TrackImage(
+                                  image: controller.currentMusic!.image,
                                   fit: BoxFit.cover,
                                 ),
                               ),

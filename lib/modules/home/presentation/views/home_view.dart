@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,10 +7,13 @@ import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:key_change_entertainment/core/components/track_image.dart';
 import 'package:key_change_entertainment/core/constants/constants.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
+import 'package:key_change_entertainment/core/services/music_service.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music_player/music_player_model.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
@@ -26,96 +28,6 @@ class HomeView extends StatefulWidget {
   static final String name = 'home';
   static final String path = '/home';
 
-  static const List<MusicModel> _browseByMood = [
-    MusicModel(
-      audioPath: 'Song + Cover/Chance of Rain/Chance Of Rain .wav',
-      source: AudioSource.asset,
-      name: 'Summer Raining',
-      image: 'assets/Song + Cover/Chance of Rain/final cover for chance of rain .png',
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Snow Daze/Snow Daze .wav',
-      source: AudioSource.asset,
-      name: 'Winter Snow',
-      image: 'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
-    ),
-    MusicModel(
-      audioPath: "Song + Cover/Astro's  Dream/Astro's Dream .wav",
-      source: AudioSource.asset,
-      name: 'Forest Raining',
-      image: "assets/Song + Cover/Astro's  Dream/final cover for Astro's Dream .png",
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Curiosity/Curiosity .wav',
-      source: AudioSource.asset,
-      name: 'Seaside Sunset',
-      image: 'assets/Song + Cover/Curiosity/final cover for Curiosity .png',
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Lady Bird/Lady Bird .wav',
-      source: AudioSource.asset,
-      name: 'Morning Meadow',
-      image: 'assets/Song + Cover/Lady Bird/final cover for Lady Bird .jpeg',
-    ),
-    MusicModel(
-      audioPath: "Song + Cover/Austin's Revenge/Austin's Revenge.wav",
-      source: AudioSource.asset,
-      name: 'Peaceful Forest',
-      image: "assets/Song + Cover/Austin's Revenge/final cover for Austin's Revenge .png",
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Paint By Numbers/Paint By Numbers.wav',
-      source: AudioSource.asset,
-      name: 'Paint By Numbers',
-      image: 'assets/Song + Cover/Paint By Numbers/Paint By Numbers.png',
-    ),
-  ];
-
-  static const List<MusicModel> _recommendations = [
-    MusicModel(
-      audioPath: 'Song + Cover/Chance of Rain/Chance Of Rain .wav',
-      source: AudioSource.asset,
-      name: 'Chance of Rain',
-      image: 'assets/Song + Cover/Chance of Rain/final cover for chance of rain .png',
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Snow Daze/Snow Daze .wav',
-      source: AudioSource.asset,
-      name: 'Snow Daze',
-      image: 'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
-    ),
-    MusicModel(
-      audioPath: "Song + Cover/Astro's  Dream/Astro's Dream .wav",
-      source: AudioSource.asset,
-      name: "Astro's Dream",
-      image: "assets/Song + Cover/Astro's  Dream/final cover for Astro's Dream .png",
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Curiosity/Curiosity .wav',
-      source: AudioSource.asset,
-      name: 'Curiosity',
-      image: 'assets/Song + Cover/Curiosity/final cover for Curiosity .png',
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Lady Bird/Lady Bird .wav',
-      source: AudioSource.asset,
-      name: 'Lady Bird',
-      image: 'assets/Song + Cover/Lady Bird/final cover for Lady Bird .jpeg',
-    ),
-    MusicModel(
-      audioPath: "Song + Cover/Austin's Revenge/Austin's Revenge.wav",
-      source: AudioSource.asset,
-      name: "Austin's Revenge",
-      image: "assets/Song + Cover/Austin's Revenge/final cover for Austin's Revenge .png",
-    ),
-    MusicModel(
-      audioPath: 'Song + Cover/Paint By Numbers/Paint By Numbers.wav',
-      source: AudioSource.asset,
-      name: 'Paint By Numbers',
-      image: 'assets/Song + Cover/Paint By Numbers/Paint By Numbers.png',
-    ),
-  ];
-
   @override
   State<HomeView> createState() => _HomeViewState();
 }
@@ -124,7 +36,10 @@ class _HomeViewState extends State<HomeView> {
   final ValueNotifier<String> _fullName = ValueNotifier('');
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<String> _searchQuery = ValueNotifier('');
-  final Map<String, Duration> _durations = {};
+
+  List<MusicModel> _browseByMood = [];
+  List<MusicModel> _recommendations = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -133,34 +48,28 @@ class _HomeViewState extends State<HomeView> {
       String? name = await CacheManager.instance.getData(AppConstants.username);
       _fullName.value = '${_getGreeting()} ${name ?? 'User'} 👋';
     });
-    _loadDurations();
+    _fetchTracks();
   }
 
-  Future<void> _loadDurations() async {
-    final uniquePaths = {
-      ...HomeView._recommendations.map((e) => e.audioPath),
-    };
-    for (final path in uniquePaths) {
-      final player = AudioPlayer();
-      try {
-        await player.setSourceAsset(path);
-        final duration = await player.getDuration();
-        if (duration != null && mounted) {
-          setState(() => _durations[path] = duration);
+  Future<void> _fetchTracks() async {
+    try {
+      final tracks = await MusicService.instance.fetchFullTracks();
+      if (mounted) {
+        setState(() {
+          _browseByMood = tracks;
+          _recommendations = tracks;
+          _isLoading = false;
+        });
+        // Pre-warm cover image cache so album art appears instantly
+        for (final track in tracks) {
+          if (track.image.startsWith('http')) {
+            precacheImage(CachedNetworkImageProvider(track.image), context);
+          }
         }
-      } catch (_) {
-      } finally {
-        await player.dispose();
       }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  String _formatDuration(String audioPath) {
-    final duration = _durations[audioPath];
-    if (duration == null) return '--:--';
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
   }
 
   @override
@@ -213,21 +122,19 @@ class _HomeViewState extends State<HomeView> {
               style: textTheme.headlineMedium!.copyWith(fontSize: 14.sp),
             ),
             15.height,
+            if (_isLoading)
+              SizedBox(
+                height: 268,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_browseByMood.isNotEmpty)
             GestureDetector(
               onTap: () {
                 HapticFeedback.lightImpact();
                 context.pushNamed(
                   MusicPlayer.name,
                   extra: MusicPlayerModel(
-                    musicList: [
-                      MusicModel(
-                        audioPath: 'Song + Cover/Snow Daze/Snow Daze .wav',
-                        source: AudioSource.asset,
-                        subTitle: 'Soothing piano under gentle crackle sounds.',
-                        name: 'Warm Winter Glow',
-                        image: 'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
-                      ),
-                    ],
+                    musicList: _browseByMood,
                     currentIndex: 0,
                   ),
                 );
@@ -247,8 +154,8 @@ class _HomeViewState extends State<HomeView> {
                           smoothness: 1,
                         ),
                       ),
-                      child: Image.asset(
-                        'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
+                      child: TrackImage(
+                        image: _browseByMood.first.image,
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -282,19 +189,20 @@ class _HomeViewState extends State<HomeView> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Warm Winter Glow',
+                                _browseByMood.first.name,
                                 style: textTheme.headlineMedium!.copyWith(
                                   fontSize: 16.sp,
                                   color: AppColors.kWhite,
                                 ),
                               ),
-                              Text(
-                                'Soothing piano under gentle crackle sounds.',
-                                style: textTheme.labelMedium!.copyWith(
-                                  fontWeight: FontWeight.normal,
-                                  color: AppColors.kWhite,
+                              if (_browseByMood.first.subTitle != null)
+                                Text(
+                                  _browseByMood.first.subTitle!,
+                                  style: textTheme.labelMedium!.copyWith(
+                                    fontWeight: FontWeight.normal,
+                                    color: AppColors.kWhite,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           Spacer(),
@@ -326,7 +234,7 @@ class _HomeViewState extends State<HomeView> {
             ValueListenableBuilder<String>(
               valueListenable: _searchQuery,
               builder: (context, query, _) {
-                final filtered = HomeView._browseByMood
+                final filtered = _browseByMood
                     .where(
                       (e) => e.name.toLowerCase().contains(query.toLowerCase()),
                     )
@@ -350,7 +258,7 @@ class _HomeViewState extends State<HomeView> {
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: filtered.map((e) {
-                      int originalIndex = HomeView._browseByMood.indexOf(e);
+                      int originalIndex = _browseByMood.indexOf(e);
                       return Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: GestureDetector(
@@ -359,7 +267,7 @@ class _HomeViewState extends State<HomeView> {
                             context.pushNamed(
                               MusicPlayer.name,
                               extra: MusicPlayerModel(
-                                musicList: HomeView._browseByMood,
+                                musicList: _browseByMood,
                                 currentIndex: originalIndex,
                               ),
                             );
@@ -377,7 +285,7 @@ class _HomeViewState extends State<HomeView> {
                                     smoothness: 1,
                                   ),
                                 ),
-                                child: Image.asset(e.image, fit: BoxFit.cover),
+                                child: TrackImage(image: e.image, fit: BoxFit.cover),
                               ),
                               10.height,
                               Text(
@@ -404,7 +312,7 @@ class _HomeViewState extends State<HomeView> {
             ValueListenableBuilder<String>(
               valueListenable: _searchQuery,
               builder: (context, query, _) {
-                final filtered = HomeView._recommendations
+                final filtered = _recommendations
                     .where(
                       (e) => e.name.toLowerCase().contains(query.toLowerCase()),
                     )
@@ -429,14 +337,14 @@ class _HomeViewState extends State<HomeView> {
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     final item = filtered[index];
-                    int originalIndex = HomeView._recommendations.indexOf(item);
+                    int originalIndex = _recommendations.indexOf(item);
                     return GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
                         context.pushNamed(
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
-                            musicList: HomeView._recommendations,
+                            musicList: _recommendations,
                             currentIndex: originalIndex,
                           ),
                         );
@@ -472,7 +380,7 @@ class _HomeViewState extends State<HomeView> {
                                   smoothness: 1,
                                 ),
                               ),
-                              child: Image.asset(item.image, fit: BoxFit.cover),
+                              child: TrackImage(image: item.image, fit: BoxFit.cover),
                             ),
                             10.width,
                             Column(
@@ -486,7 +394,7 @@ class _HomeViewState extends State<HomeView> {
                                 ),
                                 3.height,
                                 Text(
-                                  _formatDuration(item.audioPath),
+                                  '--:--',
                                   style: textTheme.labelMedium!.copyWith(
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.normal,

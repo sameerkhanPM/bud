@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
+import 'package:key_change_entertainment/core/components/track_image.dart';
 import 'package:key_change_entertainment/modules/music_player/controllers/music_player_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/presentation/views/music_player.dart';
 
@@ -47,8 +48,8 @@ class MiniPlayer extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: Image.asset(
-                        controller.currentMusic!.image,
+                      child: TrackImage(
+                        image: controller.currentMusic!.image,
                         height: 40.h,
                         width: 40.h,
                         fit: BoxFit.cover,

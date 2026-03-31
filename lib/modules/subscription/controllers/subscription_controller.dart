@@ -15,7 +15,7 @@ class SubscriptionController extends GetxController {
   PlanType _planType = PlanType.silver;
   PlanType get planType => _planType;
 
-  bool _isLoadingProducts = true;
+  bool _isLoadingProducts = false;
   bool get isLoadingProducts => _isLoadingProducts;
 
   VoidCallback? successCallback;

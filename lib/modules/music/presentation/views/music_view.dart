@@ -8,6 +8,8 @@ import 'package:key_change_entertainment/config/theme/app_colors.dart';
 import 'package:key_change_entertainment/core/components/app_bar.dart';
 import 'package:key_change_entertainment/core/components/primary_animated_list.dart';
 import 'package:key_change_entertainment/core/components/smooth_corner/smooth_rectangle_border.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:key_change_entertainment/core/components/track_image.dart';
 import 'package:key_change_entertainment/core/constants/app_assets.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/core/managers/theme_manager.dart';
@@ -35,6 +37,17 @@ class MusicView extends StatefulWidget {
 class _MusicViewState extends State<MusicView> {
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<String> _searchQuery = ValueNotifier('');
+  bool _coversPrewarmed = false;
+
+  void _prewarmCovers(List songs) {
+    for (final song in songs) {
+      final image = song.image as String? ?? '';
+      if (image.startsWith('http')) {
+        precacheImage(CachedNetworkImageProvider(image), context);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -50,6 +63,12 @@ class _MusicViewState extends State<MusicView> {
     return GetBuilder(
       init: MusicController(),
       builder: (controller) {
+        if (!_coversPrewarmed && controller.availableSongs.isNotEmpty) {
+          _coversPrewarmed = true;
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _prewarmCovers(controller.availableSongs),
+          );
+        }
         return Scaffold(
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () {
@@ -126,21 +145,14 @@ class _MusicViewState extends State<MusicView> {
                       ),
                     ),
                     15.height,
+                    if (controller.availableSongs.isNotEmpty)
                     GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
                         context.pushNamed(
                           MusicPlayer.name,
                           extra: MusicPlayerModel(
-                            musicList: [
-                              MusicModel(
-                                audioPath: 'Song + Cover/Snow Daze/Snow Daze .wav',
-                                source: AudioSource.asset,
-                                name: 'Snow Daze',
-                                subTitle: 'Key Change Entertainment',
-                                image: 'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
-                              ),
-                            ],
+                            musicList: controller.availableSongs,
                             currentIndex: 0,
                           ),
                         );
@@ -160,8 +172,8 @@ class _MusicViewState extends State<MusicView> {
                                   smoothness: 1,
                                 ),
                               ),
-                              child: Image.asset(
-                                'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
+                              child: TrackImage(
+                                image: controller.availableSongs.first.image,
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -196,7 +208,7 @@ class _MusicViewState extends State<MusicView> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'Snow Daze',
+                                        controller.availableSongs.first.name,
                                         style: textTheme.headlineMedium!
                                             .copyWith(
                                               fontSize: 16.sp,

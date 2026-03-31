@@ -63,15 +63,8 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/fonts/
-    - assets/music/
     - assets/products/
     - assets/Song + Cover/Snow Daze/
-    - assets/Song + Cover/Curiosity/
-    - assets/Song + Cover/Austin's Revenge/
-    - assets/Song + Cover/Lady Bird/
-    - assets/Song + Cover/Astro's  Dream/
-    - assets/Song + Cover/Chance of Rain/
-    - assets/Song + Cover/Paint By Numbers/
 
   fonts:
     - family: Inter-Regular

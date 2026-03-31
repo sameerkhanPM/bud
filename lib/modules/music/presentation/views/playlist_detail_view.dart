@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:key_change_entertainment/core/components/track_image.dart';
 import 'package:key_change_entertainment/core/extensions/sizedbox_extension.dart';
 import 'package:key_change_entertainment/modules/music/controllers/music_controller.dart';
 import 'package:key_change_entertainment/modules/music_player/models/music/music_model.dart';
@@ -69,8 +70,8 @@ class PlaylistDetailView extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.asset(
-                              song.image,
+                            child: TrackImage(
+                              image: song.image,
                               width: 50,
                               height: 50,
                               fit: BoxFit.cover,
@@ -179,8 +180,8 @@ class PlaylistDetailView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           child: Stack(
                             children: [
-                              Image.asset(
-                                song.image,
+                              TrackImage(
+                                image: song.image,
                                 width: 80,
                                 height: 80,
                                 fit: BoxFit.cover,
