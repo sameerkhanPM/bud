@@ -134,11 +134,11 @@ class _MusicViewState extends State<MusicView> {
                           extra: MusicPlayerModel(
                             musicList: [
                               MusicModel(
-                                audioPath: 'music/snow_daze.wav',
+                                audioPath: 'Song + Cover/Snow Daze/Snow Daze .wav',
                                 source: AudioSource.asset,
                                 name: 'Snow Daze',
-                                subTitle: 'Lofi Girl',
-                                image: 'assets/images/snow_daze_cover.jpeg',
+                                subTitle: 'Key Change Entertainment',
+                                image: 'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
                               ),
                             ],
                             currentIndex: 0,
@@ -161,7 +161,7 @@ class _MusicViewState extends State<MusicView> {
                                 ),
                               ),
                               child: Image.asset(
-                                'assets/images/snow_daze_cover.jpeg',
+                                'assets/Song + Cover/Snow Daze/final cover for snow daze.jpeg',
                                 fit: BoxFit.cover,
                               ),
                             ),
