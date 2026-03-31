@@ -28,7 +28,9 @@ class SubscriptionController extends GetxController {
 
   Future<void> _initIAP() async {
     IAPService.instance.onPurchaseSuccess = (details) {
+      final planFromPurchase = _planTypeFromProductId(details.productID);
       _startSubscriptionOnDB(
+        planType: planFromPurchase,
         onComplete: () {
           successCallback?.call();
           update();
@@ -82,6 +84,17 @@ class SubscriptionController extends GetxController {
     }
   }
 
+  PlanType _planTypeFromProductId(String productId) {
+    switch (productId) {
+      case IAPService.goldPlanId:
+        return PlanType.gold;
+      case IAPService.platinumPlanId:
+        return PlanType.platinum;
+      default:
+        return PlanType.silver;
+    }
+  }
+
   Future<void> startSubscription() async {
     String productId;
     switch (_planType) {
@@ -96,15 +109,19 @@ class SubscriptionController extends GetxController {
         break;
     }
     if (AppConstants.testBuild) {
-      await _startSubscriptionOnDB(onComplete: () {
-        R.router.goNamed(HomeView.name);
-      });
+      await _startSubscriptionOnDB(
+        planType: _planType,
+        onComplete: () {
+          R.router.goNamed(HomeView.name);
+        },
+      );
       return;
     }
     await IAPService.instance.buyProduct(productId);
   }
 
   Future<void> _startSubscriptionOnDB({
+    required PlanType planType,
     required VoidCallback onComplete,
   }) async {
     await NetworkCall.networkCall(
@@ -114,7 +131,7 @@ class SubscriptionController extends GetxController {
 
         final startDate = DateTime.now();
         DateTime endDate;
-        switch (_planType) {
+        switch (planType) {
           case PlanType.silver:
             endDate = startDate.add(const Duration(days: 30));
             break;
@@ -127,7 +144,7 @@ class SubscriptionController extends GetxController {
         }
 
         await FirebaseFirestore.instance.collection('users').doc(userId).set({
-          'subscriptionPlan': _planType.name,
+          'subscriptionPlan': planType.name,
           'subscriptionStartDate': startDate.toIso8601String(),
           'subscriptionEndDate': endDate.toIso8601String(),
         }, SetOptions(merge: true));

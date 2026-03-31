@@ -70,11 +70,11 @@ class IAPService {
 
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
     if (productId == silverPlanId) {
-      // Silver is one-time (Consumable/Non-consumable)
+      // Silver is one-time (Non-consumable)
       await _iap.buyNonConsumable(purchaseParam: purchaseParam);
     } else {
       // Gold and Platinum are subscriptions
-      await _iap.buyNonConsumable(purchaseParam: purchaseParam);
+      await _iap.buySubscription(purchaseParam: purchaseParam);
     }
   }
 
