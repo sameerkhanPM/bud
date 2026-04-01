@@ -69,36 +69,35 @@ class IAPService {
     }
 
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
-    if (productId == silverPlanId) {
-      // Silver is one-time (Non-consumable)
-      await _iap.buyNonConsumable(purchaseParam: purchaseParam);
-    } else {
-      // Gold and Platinum are subscriptions
-      await _iap.buySubscription(purchaseParam: purchaseParam);
-    }
+    // All products (including subscriptions) use buyNonConsumable
+    await _iap.buyNonConsumable(purchaseParam: purchaseParam);
   }
 
   void _listenToPurchaseUpdated(List<PurchaseDetails> purchaseDetailsList) {
-    purchaseDetailsList.forEach((PurchaseDetails purchaseDetails) async {
-      if (purchaseDetails.status == PurchaseStatus.pending) {
-        // Show pending UI
-      } else {
-        if (purchaseDetails.status == PurchaseStatus.error) {
-          AppToaster.showToast(
-            'Purchase Error',
-            subTitle: purchaseDetails.error?.message ?? 'Unknown error',
-            type: ToastificationType.error,
-          );
-        } else if (purchaseDetails.status == PurchaseStatus.purchased ||
-            purchaseDetails.status == PurchaseStatus.restored) {
-          // Verify purchase here
-          onPurchaseSuccess?.call(purchaseDetails);
-        }
-        if (purchaseDetails.pendingCompletePurchase) {
-          await _iap.completePurchase(purchaseDetails);
-        }
+    for (final PurchaseDetails purchaseDetails in purchaseDetailsList) {
+      _handlePurchaseDetails(purchaseDetails);
+    }
+  }
+
+  void _handlePurchaseDetails(PurchaseDetails purchaseDetails) {
+    if (purchaseDetails.status == PurchaseStatus.pending) {
+      // Show pending UI
+    } else {
+      if (purchaseDetails.status == PurchaseStatus.error) {
+        AppToaster.showToast(
+          'Purchase Error',
+          subTitle: purchaseDetails.error?.message ?? 'Unknown error',
+          type: ToastificationType.error,
+        );
+      } else if (purchaseDetails.status == PurchaseStatus.purchased ||
+          purchaseDetails.status == PurchaseStatus.restored) {
+        // Verify purchase here
+        onPurchaseSuccess?.call(purchaseDetails);
       }
-    });
+      if (purchaseDetails.pendingCompletePurchase) {
+        _iap.completePurchase(purchaseDetails);
+      }
+    }
   }
 
   void dispose() {
