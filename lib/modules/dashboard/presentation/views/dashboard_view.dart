@@ -22,12 +22,30 @@ class DashboardView extends StatefulWidget {
   State<DashboardView> createState() => _DashboardViewState();
 }
 
-class _DashboardViewState extends State<DashboardView> {
+class _DashboardViewState extends State<DashboardView>
+    with SingleTickerProviderStateMixin {
   static final List<String> _pageIcons = ['home', 'music', 'photo', 'setting'];
+  static final List<String> _pageLabels = ['Home', 'Music', 'Photos', 'Settings'];
+
+  late final AnimationController _shineController;
+  late final Animation<double> _shineAnimation;
 
   @override
   void initState() {
     super.initState();
+    _shineController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat();
+    _shineAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _shineController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _shineController.dispose();
+    super.dispose();
   }
 
   @override
@@ -73,11 +91,103 @@ class _DashboardViewState extends State<DashboardView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        23.height,
-                        Icon(
-                          Icons.shopping_bag_outlined,
-                          color: colorScheme.onSurface,
-                          size: 24,
+                        // matches the 3px indicator height of branch items
+                        SizedBox(height: 3),
+                        20.height,
+                        AnimatedBuilder(
+                          animation: _shineAnimation,
+                          builder: (context, child) {
+                            final v = _shineAnimation.value;
+                            final sparkleColor = isDarkMode
+                                ? Colors.amber
+                                : Colors.amber.shade800;
+
+                            double sparkleOpacity(double phase) {
+                              final t = (v + phase) % 1.0;
+                              return (t < 0.5 ? t * 2 : (1 - t) * 2).clamp(0.0, 1.0);
+                            }
+
+                            Widget sparkle({
+                              required double phase,
+                              required double size,
+                              double? top,
+                              double? left,
+                              double? right,
+                              double? bottom,
+                            }) {
+                              final op = sparkleOpacity(phase);
+                              return Positioned(
+                                top: top,
+                                bottom: bottom,
+                                left: left,
+                                right: right,
+                                child: Transform.scale(
+                                  scale: 0.2 + op * 0.8,
+                                  child: Opacity(
+                                    opacity: op,
+                                    child: Icon(
+                                      Icons.star_rounded,
+                                      color: sparkleColor,
+                                      size: size,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  ShaderMask(
+                                    blendMode: BlendMode.srcATop,
+                                    shaderCallback: (bounds) => LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        colorScheme.onSurface,
+                                        isDarkMode ? Colors.amber : Colors.amber.shade300,
+                                        colorScheme.onSurface,
+                                      ],
+                                      stops: [
+                                        (v - 0.3).clamp(0.0, 1.0),
+                                        v.clamp(0.0, 1.0),
+                                        (v + 0.3).clamp(0.0, 1.0),
+                                      ],
+                                    ).createShader(bounds),
+                                    child: child!,
+                                  ),
+                                  // top row
+                                  sparkle(phase: 0.0,  size: 6, top:  -10, right: -8),
+                                  sparkle(phase: 0.15, size: 5, top:  -8,  left:  -6),
+                                  sparkle(phase: 0.3,  size: 4, top:  -12, left:  8),
+                                  // sides
+                                  sparkle(phase: 0.45, size: 5, top:  6,   left:  -12),
+                                  sparkle(phase: 0.6,  size: 5, top:  6,   right: -12),
+                                  // bottom row
+                                  sparkle(phase: 0.7,  size: 4, bottom: -8,  left:  6),
+                                  sparkle(phase: 0.8,  size: 6, bottom: -10, right: -6),
+                                  sparkle(phase: 0.9,  size: 4, bottom: -6,  left:  -4),
+                                ],
+                              ),
+                            );
+                          },
+                          child: Icon(
+                            Icons.shopping_bag_outlined,
+                            color: colorScheme.onSurface,
+                            size: 24,
+                          ),
+                        ),
+                        4.height,
+                        Text(
+                          'Store',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: colorScheme.onSurface,
+                          ),
                         ),
                       ],
                     ),
@@ -111,6 +221,17 @@ class _DashboardViewState extends State<DashboardView> {
                             SvgPicture.asset(
                               'assets/icons/${_pageIcons[branchIndex]}_${branchIndex == widget.navigationShell.currentIndex ? 'filled' : 'outlined'}.svg',
                               color: colorScheme.onSurface,
+                            ),
+                            4.height,
+                            Text(
+                              _pageLabels[branchIndex],
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: colorScheme.onSurface,
+                                fontWeight: branchIndex == widget.navigationShell.currentIndex
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                              ),
                             ),
                           ],
                         ),
