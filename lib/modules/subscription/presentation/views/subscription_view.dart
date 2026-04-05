@@ -13,6 +13,7 @@ import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_up_view.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/widgets/bg_widget.dart';
+import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/controllers/subscription_controller.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/demo_songs_widget.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/widgets/plan_card.dart';
@@ -39,12 +40,7 @@ class SubscriptionView extends StatelessWidget {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final controller = Get.find<SubscriptionController>();
           controller.successCallback = () {
-            showDialog(
-              context: context,
-              builder: (context) {
-                return SuccessDialog();
-              },
-            );
+            context.goNamed(HomeView.name);
           };
         });
       },

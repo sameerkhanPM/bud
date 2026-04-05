@@ -29,13 +29,11 @@ class SubscriptionController extends GetxController {
   Future<void> _initIAP() async {
     IAPService.instance.onPurchaseSuccess = (details) {
       final planFromPurchase = _planTypeFromProductId(details.productID);
-      _startSubscriptionOnDB(
-        planType: planFromPurchase,
-        onComplete: () {
-          successCallback?.call();
-          update();
-        },
-      );
+      // Write to Firestore in background — don't block navigation
+      _startSubscriptionOnDB(planType: planFromPurchase, onComplete: () {});
+      // Navigate immediately
+      successCallback?.call();
+      update();
     };
 
     // Load products

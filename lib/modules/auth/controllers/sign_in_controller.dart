@@ -10,6 +10,7 @@ import 'package:key_change_entertainment/core/managers/cache_manager.dart';
 import 'package:key_change_entertainment/core/utils/network_call.dart';
 import 'package:key_change_entertainment/core/utils/toastification.dart';
 import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
+import 'package:key_change_entertainment/core/services/iap_service.dart';
 import 'package:key_change_entertainment/modules/auth/repository/auth_repository.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
@@ -86,16 +87,17 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'You are now logged in to your account',
         );
-        if (userCredential?.user != null) {
-          final user = await Database.instance.getUserById(
-            userCredential!.user!.uid,
-          );
-          if (_isSubscriptionActive(user)) {
-            R.router.goNamed(HomeView.name);
-            return;
-          }
-        }
-        R.router.goNamed(SubscriptionView.name);
+        await NetworkCall.networkCall(
+          future: () => IAPService.instance.hasActivePlayStoreSubscription(),
+          onComplete: (hasPlayStoreSub) {
+            if (hasPlayStoreSub ?? false) {
+              R.router.goNamed(HomeView.name);
+            } else {
+              R.router.goNamed(SubscriptionView.name);
+            }
+          },
+          onError: (_, __) => R.router.goNamed(SubscriptionView.name),
+        );
       },
     );
   }
@@ -153,11 +155,17 @@ class SignInController extends GetxController {
           'Login Successful',
           subTitle: 'Credential verified now you can use the application',
         );
-        if (AppConstants.testBuild || _isSubscriptionActive(user)) {
-          R.router.goNamed(HomeView.name);
-        } else {
-          R.router.goNamed(SubscriptionView.name);
-        }
+        await NetworkCall.networkCall(
+          future: () => IAPService.instance.hasActivePlayStoreSubscription(),
+          onComplete: (hasPlayStoreSub) {
+            if (AppConstants.testBuild || (hasPlayStoreSub ?? false)) {
+              R.router.goNamed(HomeView.name);
+            } else {
+              R.router.goNamed(SubscriptionView.name);
+            }
+          },
+          onError: (_, __) => R.router.goNamed(SubscriptionView.name),
+        );
       },
     );
   }

@@ -15,6 +15,6 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  IAPService.instance.initialize();
+  await IAPService.instance.initialize();
   runApp(const KeyChangeEntertainmentApp());
 }

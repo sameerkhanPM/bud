@@ -63,6 +63,7 @@ class PlanCard extends StatelessWidget {
           'Ad-supported listening',
           'No subscription required',
           'Access to Marketplace Bundles',
+          '30 days access',
         ];
       case PlanType.gold:
         return [
@@ -70,6 +71,7 @@ class PlanCard extends StatelessWidget {
           '3 free bundle downloads per year',
           'Additional bundles available for purchase',
           'Each bundle includes at least 3 songs or ambient soundscapes + bonus materials',
+          '90 days access',
         ];
       case PlanType.platinum:
         return [
@@ -77,6 +79,7 @@ class PlanCard extends StatelessWidget {
           'Up to 5 Marketplace bundle downloads per year at no additional cost',
           'Additional bundles available for purchase',
           'Each bundle includes at least 3 songs or ambient soundscapes + bonus materials',
+          '365 days access',
         ];
     }
   }

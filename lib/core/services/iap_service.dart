@@ -22,7 +22,11 @@ class IAPService {
 
   Function(PurchaseDetails)? onPurchaseSuccess;
 
-  void initialize() {
+  Completer<List<PurchaseDetails>>? _restoreCompleter;
+  final List<PurchaseDetails> _restoredPurchases = [];
+  Timer? _restoreTimer;
+
+  Future<void> initialize() async {
     final Stream<List<PurchaseDetails>> purchaseUpdated = _iap.purchaseStream;
     _subscription = purchaseUpdated.listen(
       (purchaseDetailsList) {
@@ -35,7 +39,7 @@ class IAPService {
         // handle error here.
       },
     );
-    _checkAvailability();
+    await _checkAvailability();
   }
 
   Future<void> _checkAvailability() async {
@@ -53,6 +57,30 @@ class IAPService {
       debugPrint('IDs not found: ${response.notFoundIDs}');
     }
     products = response.productDetails;
+  }
+
+  /// Asks Google Play whether the user has an active subscription.
+  /// Returns true if any of the three plan IDs are found as restored purchases.
+  Future<bool> hasActivePlayStoreSubscription() async {
+    if (!isAvailable) return false;
+    _restoredPurchases.clear();
+    _restoreCompleter = Completer<List<PurchaseDetails>>();
+    await _iap.restorePurchases();
+    // If no purchases exist the stream never fires — complete after 5s
+    _restoreTimer?.cancel();
+    _restoreTimer = Timer(const Duration(seconds: 5), () {
+      if (_restoreCompleter != null && !_restoreCompleter!.isCompleted) {
+        _restoreCompleter!.complete(List.from(_restoredPurchases));
+      }
+    });
+    try {
+      final purchases = await _restoreCompleter!.future.timeout(
+        const Duration(seconds: 10),
+      );
+      return purchases.any((p) => _kIds.contains(p.productID));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> buyProduct(String productId) async {
@@ -80,6 +108,30 @@ class IAPService {
   }
 
   void _handlePurchaseDetails(PurchaseDetails purchaseDetails) {
+    // If a restore check is in progress, collect restored purchases
+    if (_restoreCompleter != null && !_restoreCompleter!.isCompleted) {
+      if (purchaseDetails.status == PurchaseStatus.restored ||
+          purchaseDetails.status == PurchaseStatus.purchased) {
+        _restoredPurchases.add(purchaseDetails);
+        // Debounce: complete 1s after the last restored item arrives
+        _restoreTimer?.cancel();
+        _restoreTimer = Timer(const Duration(seconds: 1), () {
+          if (!_restoreCompleter!.isCompleted) {
+            _restoreCompleter!.complete(List.from(_restoredPurchases));
+          }
+        });
+      } else if (purchaseDetails.status == PurchaseStatus.error) {
+        _restoreTimer?.cancel();
+        if (!_restoreCompleter!.isCompleted) {
+          _restoreCompleter!.complete([]);
+        }
+      }
+      if (purchaseDetails.pendingCompletePurchase) {
+        _iap.completePurchase(purchaseDetails);
+      }
+      return;
+    }
+
     if (purchaseDetails.status == PurchaseStatus.pending) {
       // Show pending UI
     } else {
@@ -101,6 +153,7 @@ class IAPService {
   }
 
   void dispose() {
+    _restoreTimer?.cancel();
     _subscription.cancel();
   }
 }

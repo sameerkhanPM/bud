@@ -4,7 +4,8 @@
       "Bash(flutter devices:*)",
       "Bash(flutter run:*)",
       "Bash(flutter build:*)",
-      "Bash(powershell -Command \"Compress-Archive -Path ''build/app/outputs/symbols/*'' -DestinationPath ''build/app/outputs/symbols.zip'' -Force\")"
+      "Bash(powershell -Command \"Compress-Archive -Path ''build/app/outputs/symbols/*'' -DestinationPath ''build/app/outputs/symbols.zip'' -Force\")",
+      "Bash(find F:key-change-entertainment -type f \\\\\\(-name *.gradle -o -name *.plist -o -name *.entitlements \\\\\\))"
     ]
   }
 }

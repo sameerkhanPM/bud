@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:key_change_entertainment/core/database/database.dart';
+import 'package:key_change_entertainment/core/components/app_loading_indicator.dart';
 import 'package:key_change_entertainment/core/services/auth_service.dart';
-import 'package:key_change_entertainment/modules/auth/models/user_model.dart';
+import 'package:key_change_entertainment/core/services/iap_service.dart';
 import 'package:key_change_entertainment/modules/auth/presentation/views/sign_in_view.dart';
 import 'package:key_change_entertainment/modules/home/presentation/views/home_view.dart';
 import 'package:key_change_entertainment/modules/subscription/presentation/views/subscription_view.dart';
@@ -80,28 +79,15 @@ class SplashViewState extends State<SplashView> {
       return;
     }
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    UserModel? user;
-    if (uid != null) {
-      user = await Database.instance.getUserById(uid);
-    }
-
+    final hasSubscription =
+        await IAPService.instance.hasActivePlayStoreSubscription();
     if (!mounted) return;
 
-    if (_isSubscriptionActive(user)) {
+    if (hasSubscription) {
       context.goNamed(HomeView.name);
     } else {
       context.goNamed(SubscriptionView.name);
     }
-  }
-
-  bool _isSubscriptionActive(UserModel? user) {
-    if (user == null) return false;
-    if (user.subscriptionPlan == null || user.subscriptionPlan!.isEmpty) {
-      return false;
-    }
-    if (user.subscriptionEndDate == null) return true;
-    return user.subscriptionEndDate!.isAfter(DateTime.now());
   }
 
   @override
